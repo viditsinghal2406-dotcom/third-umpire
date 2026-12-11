@@ -1,0 +1,15 @@
+.claude/
+CLAUDE.md
+PLAN*.md
+.env
+*.local.*
+data/raw/
+data/*.parquet
+node_modules/
+site/dist/
+__pycache__/
+.pytest_cache/
+*.pyc
+test-results/
+playwright-report/
+screenshots/
