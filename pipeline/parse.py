@@ -67,6 +67,7 @@ def parse_match(path):
                     "non_striker_id": ids[b["non_striker"]],
                     "runs_batter": runs["batter"], "runs_extras": runs["extras"],
                     "runs_total": runs["total"],
+                    "runs_bowler": runs["total"] - ex.get("byes", 0) - ex.get("legbyes", 0) - ex.get("penalty", 0),
                     "legal": legal, "wide": wide, "noball": noball,
                     "faced": not wide,
                     "boundary": runs["batter"] in (4, 6) and not runs.get("non_boundary", False),

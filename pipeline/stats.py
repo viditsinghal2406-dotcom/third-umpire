@@ -71,6 +71,7 @@ def verdict(est, lo, hi, n, min_n, meaningful, significant):
     """
     if n < min_n:
         return "not_enough"
+    significant = significant and lo * hi > 0  # a verdict of 'evidence' needs an interval that excludes zero
     if significant:
         nearer = min(abs(lo), abs(hi))
         return "strong" if lo * hi > 0 and nearer >= meaningful else "some"

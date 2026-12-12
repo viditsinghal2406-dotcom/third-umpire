@@ -7,6 +7,7 @@ Hand-filled rows live in data/styles_manual.csv, each with its own source_url.
 import re
 import time
 from pathlib import Path
+from urllib.parse import unquote
 
 import pandas as pd
 import requests
@@ -24,13 +25,20 @@ SELECT ?id ?article ?styleLabel WHERE {
 
 
 def call(method, url, **kw):
-    """Polite request: back off and retry when the API says slow down."""
+    """Polite request: back off and retry when the API says slow down or sends something that is not JSON."""
+    extra = kw.pop("headers", {})
+    as_json = "json" in str(extra.get("Accept", "")) or "api.php" in url
     for wait in (5, 20, 60, 120, 240):
-        r = requests.request(method, url, headers={**HEADERS, **kw.pop("headers", {})}, timeout=300, **kw)
-        if r.status_code not in (429, 503):
-            return r
-        time.sleep(int(r.headers.get("Retry-After", wait)))
-    r.raise_for_status()
+        try:
+            r = requests.request(method, url, headers={**HEADERS, **extra}, timeout=300, **kw)
+            if r.status_code not in (429, 500, 502, 503, 504):
+                if as_json:
+                    r.json()
+                return r
+            time.sleep(int(r.headers.get("Retry-After", wait)))
+        except (requests.RequestException, ValueError):
+            time.sleep(wait)
+    raise RuntimeError("request kept failing: " + url)
 
 
 def wikidata_table(cricinfo_ids):
@@ -44,8 +52,8 @@ def wikidata_table(cricinfo_ids):
     return pd.DataFrame(out)
 
 
-def infobox_bowling(titles):
-    """title -> raw text of the infobox `bowling` field."""
+def infobox_fields(titles):
+    """title -> (bowling text, batting text) from the infobox."""
     out = {}
     for i in range(0, len(titles), 40):
         chunk = titles[i:i + 40]
@@ -56,9 +64,10 @@ def infobox_bowling(titles):
         back = {n["to"]: n["from"] for n in data.get("redirects", [])}
         for page in data["pages"].values():
             text = page.get("revisions", [{}])[0].get("slots", {}).get("main", {}).get("*", "")
-            m = re.search(r"\|\s*bowling\s*=\s*(.*)", text)
-            if m:
-                out[back.get(page["title"], page["title"])] = out[page["title"]] = m.group(1).strip()
+            bowl = re.search(r"\|\s*bowling\s*=\s*(.*)", text)
+            bat = re.search(r"\|\s*batting\s*=\s*(.*)", text)
+            val = (bowl.group(1).strip() if bowl else "", bat.group(1).strip() if bat else "")
+            out[back.get(page["title"], page["title"])] = out[page["title"]] = val
         time.sleep(1)
     return out
 
@@ -92,35 +101,46 @@ def style_label(arm, kind):
                                                           "medium": "medium"}.get(kind, kind))
 
 
+def hand_label(text):
+    t = text.lower()
+    return "LHB" if "left" in t else "RHB" if "right" in t else ""
+
+
 def main():
-    people = pd.read_csv(ROOT / "data/raw/people.csv", dtype=str)
-    balls = pd.read_parquet(ROOT / "data/balls.parquet", columns=["bowler_id", "legal"])
-    bowlers = balls.groupby("bowler_id").size().rename("balls").reset_index()
+    people = pd.read_csv(ROOT / "data/raw/people.csv", dtype=str).rename(columns={"identifier": "player_id"})
+    balls = pd.read_parquet(ROOT / "data/balls.parquet", columns=["bowler_id", "batter_id"])
+    bowl_counts = balls.groupby("bowler_id").size().rename("balls")
+    everyone = sorted(set(balls.bowler_id) | set(balls.batter_id))
     names = pd.read_parquet(ROOT / "data/players.parquet")["name"]
-    people = people.rename(columns={"identifier": "bowler_id"})
-    ids = people.merge(bowlers, on='bowler_id')[['bowler_id', 'key_cricinfo', 'key_cricinfo_2', 'key_cricinfo_3']].melt(id_vars="bowler_id", value_vars=["key_cricinfo", "key_cricinfo_2", "key_cricinfo_3"],
-                      value_name="cricinfo").dropna()[["bowler_id", "cricinfo"]]
+    ids = (people[people.player_id.isin(everyone)]
+           .melt(id_vars="player_id", value_vars=["key_cricinfo", "key_cricinfo_2", "key_cricinfo_3"], value_name="cricinfo")
+           .dropna()[["player_id", "cricinfo"]])
     wd = wikidata_table(sorted(ids.cricinfo.unique()))
     wd = wd.assign(has=(wd.article != "") * 2 + (wd.wd_style != "")).sort_values("has", ascending=False).drop_duplicates("cricinfo")
-    df = bowlers.merge(ids, on="bowler_id", how="left").merge(wd, on="cricinfo", how="left")
+    df = pd.DataFrame({"player_id": everyone}).merge(ids, on="player_id", how="left").merge(wd, on="cricinfo", how="left")
     df["has"] = df["has"].fillna(0)
-    df = df.sort_values(["balls", "has"], ascending=False).drop_duplicates("bowler_id")
-    titles = [u.rsplit("/", 1)[-1].replace("_", " ") for u in df["article"].dropna() if u]
-    from urllib.parse import unquote
-    titles = [unquote(t) for t in titles]
-    boxes = infobox_bowling(titles)
-    rows = []
+    df = df.sort_values("has", ascending=False).drop_duplicates("player_id")
+
+    def title_of(a):
+        return unquote(a.rsplit("/", 1)[-1].replace("_", " ")) if isinstance(a, str) and a else ""
+
+    boxes = infobox_fields([t for t in map(title_of, df.article) if t])
+    bowl_rows, bat_rows = [], []
     for r in df.itertuples():
-        title = unquote(r.article.rsplit("/", 1)[-1].replace("_", " ")) if isinstance(r.article, str) and r.article else ""
+        title = title_of(r.article)
+        bowl_raw, bat_raw = boxes.get(title, ("", ""))
         raw, src, how = "", "", ""
-        if title in boxes and classify(boxes[title]):
-            raw, src, how = boxes[title], r.article, "wikipedia infobox"
+        if classify(bowl_raw):
+            raw, src, how = bowl_raw, r.article, "wikipedia infobox"
         elif isinstance(r.wd_style, str) and r.wd_style and classify(r.wd_style):
-            raw, src, how = r.wd_style, f"https://www.wikidata.org/wiki/Special:Search?search={r.cricinfo}", "wikidata P2545"
+            raw, src, how = r.wd_style, "https://www.wikidata.org/wiki/Property:P2545 via cricinfo id " + str(r.cricinfo), "wikidata P2545"
         cls = classify(raw) if raw else None
-        rows.append({"bowler_id": r.bowler_id, "name": names.get(r.bowler_id, ""), "balls": r.balls,
-                     "style": style_label(*cls) if cls else "unknown", "raw_text": raw, "source": how, "source_url": src})
-    out = pd.DataFrame(rows)
+        if r.player_id in bowl_counts.index:
+            bowl_rows.append({"bowler_id": r.player_id, "name": names.get(r.player_id, ""), "balls": bowl_counts[r.player_id],
+                              "style": style_label(*cls) if cls else "unknown", "raw_text": raw, "source": how, "source_url": src})
+        bat_rows.append({"batter_id": r.player_id, "batting_hand": hand_label(bat_raw) or "unknown",
+                         "raw_text": bat_raw if hand_label(bat_raw) else "", "source_url": r.article if hand_label(bat_raw) else ""})
+    out = pd.DataFrame(bowl_rows).sort_values("balls", ascending=False)
     manual = ROOT / "data/styles_manual.csv"
     if manual.exists():
         m = pd.read_csv(manual, dtype=str).set_index("bowler_id")
@@ -128,8 +148,11 @@ def main():
             out.loc[out.bowler_id == bid, ["style", "raw_text", "source", "source_url"]] = [
                 row["style"], row["raw_text"], "manual (cited)", row["source_url"]]
     out.to_csv(ROOT / "data/styles.csv", index=False)
+    pd.DataFrame(bat_rows).to_csv(ROOT / "data/batters.csv", index=False)
     known = out[out["style"] != "unknown"]
     print("bowlers known", len(known), "of", len(out), "| balls covered %.1f%%" % (100 * known.balls.sum() / out.balls.sum()))
+    bats = pd.DataFrame(bat_rows)
+    print("batters with hand", (bats.batting_hand != "unknown").sum(), "of", len(bats))
 
 
 if __name__ == "__main__":
