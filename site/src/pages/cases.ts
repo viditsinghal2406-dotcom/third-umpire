@@ -1,6 +1,7 @@
 import { load, type Meta } from "../data";
 import { FMT, IPL, LABEL } from "../format";
 import { LABEL_TEXT, meanInterval, mulberry32, wilson, type Label } from "../stats";
+import { caseAnswer, caseMeaning, count, say } from "../plain";
 import { commas, decision, el, esc, intervals, lines, manhattan, num, pct, picker, reducedMotion, select, tag } from "../ui";
 
 const FILES = ["h1_matchups", "h2_nineties", "h3_boundary_clustering", "h4_dot_pressure", "h5_death_overs", "h6_chasing", "h7_impact_player", "h8_toss_venue"];
@@ -56,7 +57,7 @@ function headline(n: number, d: any): { verdict: Label; line: string } {
   if (n === 6) {
     const out = d.batters.filter((b: any) => b.verdict === "some" || b.verdict === "strong");
     const slower = out.filter((b: any) => b.y < 0).length, quicker = out.length - slower;
-    return { verdict: slower ? "some" : "cant_tell", line: slower ? `${slower} of ${d.tests} batters are clearly slower than the pack when a chase slips.` : `No batter is clearly slower than the pack when a chase slips. ${quicker} are clearly quicker.` };
+    return { verdict: slower ? "some" : "cant_tell", line: slower ? `${slower} of ${d.tests} batters ${slower === 1 ? "is" : "are"} clearly slower than the pack when a chase slips.` : `No batter is clearly slower than the pack when a chase slips.${quicker ? ` ${quicker} ${quicker === 1 ? "is" : "are"} clearly quicker.` : ""}` };
   }
   if (n === 7) {
     const b = d.baselines.first;
@@ -65,7 +66,7 @@ function headline(n: number, d: any): { verdict: Label; line: string } {
   }
   return {
     verdict: d.passed_bh ? "some" : "cant_tell",
-    line: d.passed_bh ? `${d.passed_bh} of ${d.tests} grounds differ by more than luck.`
+    line: d.passed_bh ? `${d.passed_bh} of ${d.tests} grounds ${d.passed_bh === 1 ? "differs" : "differ"} by more than luck.`
       : d.venues.every((v: any) => v.p >= 0.05) ? `No ground out of ${d.tests} clears the bar, even before allowing for checking all of them.`
       : `No ground out of ${d.tests} clears the bar once you allow for checking all of them.`,
   };
@@ -93,6 +94,7 @@ export async function casePage(meta: Meta, n: number): Promise<HTMLElement> {
   const { verdict: v, line } = headline(n, d);
   const why = BUILDERS[n - 1](body, d);
   body.append(decision(v, CLAIMS[n - 1], `${line} ${why}`));
+  say(root, `<p><b>${caseMeaning(n, d, v)}</b></p><p>${caseAnswer(n, d)}</p>`);
   const at = meta.cases.indexOf(n), before = meta.cases[at - 1], after = meta.cases[at + 1];
   body.append(el(`<p class="pager">${before ? `<a href="#/case/${before}">Previous case</a>` : "<span></span>"}${after ? `<a href="#/case/${after}">Next case</a>` : `<a href="#/">Back to the case book</a>`}</p>`));
   reveal(root);
@@ -171,8 +173,8 @@ function hothand(body: HTMLElement, d: any): string {
     step("Shuffling the order", `<p>A batter who is set, facing a bowler they like, hits more boundaries all round. Some land next to each other without the first causing anything.
       So I <em>shuffle</em> the order of each batter's balls against each bowler, within the same innings and ${FMT === "test" ? "ten-over stretch" : "phase"}, ${commas(d.reps)} times, and measure the gap in the shuffled cricket. This is a <em>permutation test</em>:
       what would things look like if order did not matter? The shuffled gap averages ${num(100 * d.null_mean, 1)} points. The real one is ${num(100 * d.diff, 1)}.</p><div class="hist"></div>
-      <p class="fine">The p-value is ${num(d.p, 3)}: shuffled cricket lands this far out about ${num(1000 * d.p, 0)} times in 1,000.
-      Of ${d.batters_tested} batters checked one by one, ${d.batters_sig} stand out on their own.</p>`),
+      <p class="fine">The p-value is ${num(d.p, 3)}: shuffled cricket lands this far out about ${count(Math.round(1000 * d.p), "time", "times")} in 1,000.
+      Of ${d.batters_tested} batters checked one by one, ${d.batters_sig} ${d.batters_sig === 1 ? "stands" : "stand"} out on their own.</p>`),
     step("Streaks with no memory", `<p>These overs come from a robot that hits a boundary ${pct(d.base_rate, 0)} of the time and has no memory at all. Look for streaks. You will find some.</p>
       <button type="button" class="again">Bowl six more overs</button><div class="overs" aria-live="polite"></div>`));
   const centres: number[] = d.null_hist.map((_: number, i: number) => (d.null_edges[i] + d.null_edges[i + 1]) / 2);
@@ -220,7 +222,7 @@ function death(body: HTMLElement, d: any): string {
       death-over ball should cost from the ground, season, over, innings and wickets down, and score bowlers on the difference. The league's death economy is ${num(d.league_econ, 2)}.</p>`),
     step("Bowlers against expectation", `<p>Runs per over against expected. Negative is good. ${d.tests} bowlers with ${d.min_balls}+ death balls were checked, and the decision column allows for that.
       The figure in brackets is shrunk toward average.</p>
-      <label class="field">Show at least<select class="min"><option value="25">25 overs</option><option value="50">50 overs</option><option value="100">100 overs</option></select></label>
+      <label class="field">Show at least<select class="min">${[1, 2, 4].map((k) => `<option value="${(k * d.min_balls) / 6}">${(k * d.min_balls) / 6} overs</option>`).join("")}</select></label>
       <div class="tablebox"></div>`),
     step("One bowler, over by over", `<p>Tap a name above. Each bar is one of their last (up to 60) death overs; the line is the league's average over.</p><h3 class="who"></h3><div class="m" aria-live="polite"></div>`));
   const box = $(body, ".tablebox");
@@ -235,7 +237,7 @@ function death(body: HTMLElement, d: any): string {
   };
   const min = $<HTMLSelectElement>(body, ".min");
   min.addEventListener("change", () => draw(Number(min.value)));
-  draw(25);
+  draw(d.min_balls / 6);
   show(d.bowlers[0]);
   return `Most bowlers cannot be told apart from average. The expected figure does not know who was batting or how the chase stood, and captains choose who bowls these overs.`;
 }
@@ -304,7 +306,7 @@ const GROUND: Record<string, string> = {
 
 function toss(body: HTMLElement, d: any): string {
   add(body,
-    step("What each ground is compared with", `<p>Across ${commas(d.matches)} decided matches the side batting second won ${pct(d.league_chase_rate)}. That is not 50%, and it moves by season.
+    step("What each ground is compared with", `<p>Across ${commas(d.matches)} decided matches the side batting second won ${pct(d.league_chase_rate)}. ${Math.abs(d.league_chase_rate - 0.5) < 0.02 ? "That is close to even, but it moves by season." : "That is not 50%, and it moves by season."}
       So each ground is measured against what the other grounds did in the same seasons.</p>`),
     step("Ground by ground", `<p>Chase wins above or below expected, for grounds with ${d.min_matches}+ matches.</p>
       <label class="field">Matches counted<select class="mode"><option value="all">all of them</option><option value="forced">only where the chasing side lost the toss</option></select></label>
@@ -317,10 +319,11 @@ function toss(body: HTMLElement, d: any): string {
     const rows = d.venues.filter((v: any) => !forced || v.forced_excess !== null).map((v: any) => {
       return { label: `${GROUND[v.venue] ?? v.venue.replace(/( International)?( Cricket)? (Stadium|Ground)$/, "")} (${forced ? v.forced_n : v.matches})`, est: forced ? v.forced_excess : v.excess, lo: forced ? v.forced_lo : v.lo, hi: forced ? v.forced_hi : v.hi };
     });
-    c.innerHTML = intervals(rows, { min: -0.3, max: 0.3, zero: 0, fmt: (x) => `${signed(100 * x, 0)} pts`, axis: "vs expected, corrected range" });
+    const end = Math.ceil(10 * Math.max(...rows.flatMap((r: any) => [Math.abs(r.lo), Math.abs(r.hi)]))) / 10;
+    c.innerHTML = intervals(rows, { min: -end, max: end, zero: 0, fmt: (x) => `${signed(100 * x, 0)} pts`, axis: "vs expected, corrected range" });
   };
   const mode = $<HTMLSelectElement>(body, ".mode");
   mode.addEventListener("change", () => draw(mode.value));
   draw("all");
-  return d.passed_bh ? `${d.passed_bh} of ${d.tests} grounds lean one way by more than luck would explain.` : `Some grounds lean one way, but not by more than luck could manage across this many matches.`;
+  return d.passed_bh ? `${d.passed_bh} of ${d.tests} grounds ${d.passed_bh === 1 ? "leans" : "lean"} one way by more than luck would explain.` : `Some grounds lean one way, but not by more than luck could manage across this many matches.`;
 }

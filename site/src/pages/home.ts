@@ -3,17 +3,21 @@ import { IPL, LABEL } from "../format";
 import { commas, el, tag } from "../ui";
 import { summaries } from "./cases";
 import { searchBox } from "./player";
+import { COVERAGE, say } from "../plain";
 
 export async function home(meta: Meta): Promise<HTMLElement> {
   const cases = await summaries(meta.cases);
   const count = ["", "", "", "", "Four", "Five", "Six", "Seven", "Eight"][cases.length];
+  const tally = (...v: string[]) => cases.filter((c) => v.includes(c.verdict)).length;
+  const backed = tally("strong", "some"), myths = tally("myth"), open = tally("cant_tell", "not_enough");
+  const undecided = !open ? "" : ` For ${open === 1 ? "one of them" : `${open} of them`} the data cannot decide either way, and ${open === 1 ? "it is" : "those are"} marked that way.`;
   const page = el(`<div class="home">
     <h1>${count} things people say about cricket</h1>
     <p class="lede">I kept hearing these on commentary and from friends, stated as fact. So I went through
-    ${commas(meta.balls)} ${IPL ? "IPL " : ""}deliveries to check them${IPL ? "" : ` in men's ${LABEL}`}. For several of them there are not enough balls to
-    decide either way, and those are marked that way.</p>
+    ${commas(meta.balls)} ${IPL ? "IPL " : ""}deliveries to check them${IPL ? "" : ` in men's ${LABEL}`}.${undecided}</p>
     <h2>Check a player</h2>
-    <p>Search anyone who has played in ${IPL ? "the IPL" : `men's ${LABEL}`} and see which claims hold for them.${meta.format === "odi" || meta.format === "t20i" ? " Only matches between the twelve full member nations are counted." : ""}</p>
+    <p>Search any man in this data, from the IPL, T20 internationals, ODIs or Tests, and see his results in every format side by side.</p>
+    <p class="fine">${COVERAGE}</p>
     <div class="find"></div>
     <table class="book">
       <thead><tr><th>No.</th><th>The claim</th><th>Decision</th></tr></thead>
@@ -33,6 +37,7 @@ export async function home(meta: Meta): Promise<HTMLElement> {
     <p>Want to check a player yourself? Open the <a href="#/explorer">explorer</a>. Want to know how a stat like
     this fools people? Start with <a href="#/fooled">not fooling yourself</a>.</p>
   </div>`);
-  page.querySelector(".find")!.append(searchBox(meta, "home"));
+  page.querySelector(".find")!.append(searchBox("home"));
+  say(page, `<p>Of the ${cases.length} sayings checked in ${LABEL}: <b>${backed}</b> backed by the data, <b>${myths}</b> look like myths, <b>${open}</b> cannot be decided.</p>`);
   return page;
 }

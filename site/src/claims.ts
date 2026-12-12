@@ -1,4 +1,5 @@
 // What each claim says about one player, built from player_claims.json.
+import { count } from "./plain";
 import type { Label } from "./stats";
 
 export interface Test { v: Label; opp: boolean; est: number; lo: number; hi: number; [extra: string]: any }
@@ -20,10 +21,21 @@ export function combine(tests: (Test | null | undefined)[]): Label {
 
 export interface SearchPlayer { id: string; name: string; short: string }
 
-export function searchList(d: PlayerClaims, balls: Map<string, number>): SearchPlayer[] {
-  return Object.entries(d.names)
-    .map(([id, [short, full]]) => ({ id, short, name: full && full !== short ? `${full} (${short})` : short }))
-    .sort((a, b) => (balls.get(b.id) ?? 0) - (balls.get(a.id) ?? 0));
+/** Everyone in any format: {id: [short name, full name, {format: balls batted and bowled}]}. */
+export type PlayerIndex = Record<string, [string, string | null, Record<string, number>]>;
+
+export const COLUMN: Record<string, string> = { ipl: "IPL", t20i: "T20I", odi: "ODI", test: "Test" };
+
+/** Players of the format on screen come first, busiest first; then everyone else, busiest first. */
+export function searchList(index: PlayerIndex, fmt: string): SearchPlayer[] {
+  const rank = Object.entries(index).map(([id, [short, full, balls]]) => ({
+    id, short, name: full && full !== short ? `${full} (${short})` : short,
+    here: balls[fmt] ?? -1, all: Object.values(balls).reduce((s, v) => s + v, 0),
+  })).sort((a, b) => b.here - a.here || b.all - a.all);
+  // two different players can share a name: say where each of them played
+  const seen = new Map<string, number>();
+  for (const p of rank) seen.set(p.name, (seen.get(p.name) ?? 0) + 1);
+  return rank.map(({ id, short, name }) => ({ id, short, name: seen.get(name)! > 1 ? `${name}, ${Object.keys(index[id][2]).map((f) => COLUMN[f]).join("/")} player` : name }));
 }
 
 /** An exact name gives that player alone; otherwise everyone whose name has every word typed, busiest first. */
@@ -46,7 +58,7 @@ const slowerBy = (est: number) => {
 const slowerPct = (x: number) => `${Math.round(-100 * Math.expm1(-x))}%`;
 
 export interface Measure { title: string; v: Label; text: string; chart?: { est: number; lo: number; hi: number; axis: string; fmt: (x: number) => string; bar: string } }
-export interface Reading { v: Label; why: string; measures: Measure[]; na?: string }
+export interface Reading { v: Label; why: string; measures: Measure[]; na?: string; opp?: boolean }
 
 const untested = (why: string, measures: Measure[] = []): Reading => ({ v: "not_enough", why, measures });
 // someone who never batted (or bowled) is not a small sample: the claim is simply not about them
@@ -64,7 +76,7 @@ function summary(v: Label, opp: boolean, name: string): string {
 const reading = (name: string, measures: Measure[], tests: (Test | undefined)[]): Reading => {
   const v = combine(tests);
   const opp = v === "myth" && tests.some((t) => t?.opp);
-  return { v, why: summary(v, opp, name), measures };
+  return { v, why: summary(v, opp, name), measures, opp };
 };
 
 // "Left-arm spin" covers both kinds; every other type is one group
@@ -92,14 +104,14 @@ export function matchup(name: string, c: any, min: PlayerClaims["min"], type: st
   }
   const tested = rows.filter(([, r]) => r.out);
   if (!tested.length)
-    return untested(`${name} has faced ${rows.map(([k, r]) => `${r.balls} balls of ${KIND[k] ?? spoken}`).join(" and ")}. It takes ${min.matchup_expected ? `about ${min.matchup_expected} expected dismissals` : `${min.style_balls} balls`} against one kind to say anything.`);
+    return untested(`${name} has faced ${rows.map(([k, r]) => `${count(r.balls, "ball", "balls")} of ${KIND[k] ?? spoken}`).join(" and ")}. It takes ${min.matchup_expected ? `about ${min.matchup_expected} expected dismissals` : `${min.style_balls} balls`} against one kind to say anything.`);
   const measures: Measure[] = [];
   for (const [k, row] of tested) {
     const kind = KIND[k] ?? spoken;
     const label = GROUPS[type] ? `, ${kind}` : "";
     measures.push({
       title: `Getting out${label}`, v: row.out.v,
-      text: `Out ${row.d} times in ${row.balls} balls of ${kind}. Given how often this batter gets out overall, about ${num(row.exp)} of those dismissals would be expected against it.`,
+      text: `Out ${count(row.d, "time", "times")} in ${count(row.balls, "ball", "balls")} of ${kind}. Given how often this batter gets out overall, about ${num(row.exp)} of those dismissals would be expected against it.`,
       chart: { est: row.out.est, lo: row.out.lo, hi: row.out.hi, fmt: times, axis: "odds of being out to it, against expected", bar: "matchup_out" },
     });
     if (row.sr) measures.push({
@@ -110,9 +122,9 @@ export function matchup(name: string, c: any, min: PlayerClaims["min"], type: st
   }
   const r = reading(name, measures, tested.map(([, row]) => row.out));
   const thin = rows.filter(([, row]) => !row.out);
-  if (thin.some(([, row]) => row.balls >= 20) && r.v === "myth") r.v = "cant_tell", r.why = summary("cant_tell", false, name);
+  if (thin.some(([, row]) => row.balls >= 20) && r.v === "myth") r.v = "cant_tell", r.opp = false, r.why = summary("cant_tell", false, name);
   r.why = `On getting out, which is what the case file judges: ${r.why}`;
-  for (const [k, row] of thin) r.why += ` This rests on one kind only: ${row.balls} balls of ${KIND[k]} are too few to judge.`;
+  for (const [k, row] of thin) r.why += ` This rests on one kind only: ${count(row.balls, "ball", "balls")} of ${KIND[k]} ${row.balls === 1 ? "is" : "are"} too few to judge.`;
   const slower = tested.some(([, row]) => row.sr?.v === "strong" || row.sr?.v === "some");
   const quicker = tested.some(([, row]) => row.sr?.opp);
   if (slower) r.why += ` Scoring is a separate question, and there ${name} is clearly slower against it.`;
@@ -123,9 +135,9 @@ export function matchup(name: string, c: any, min: PlayerClaims["min"], type: st
 export function nineties(name: string, c: any, min: PlayerClaims["min"]): Reading {
   if (!c) return absent(name, "batted");
   const r: number[] | null = c.in90;
-  const record: Measure[] = r ? [{ title: "Record from 90 to 99", v: "not_enough", text: `${r[2]} runs off ${r[0]} balls, out ${r[1]} ${r[1] === 1 ? "time" : "times"}. Not adjusted for when those balls came.` }] : [];
+  const record: Measure[] = r ? [{ title: "Record from 90 to 99", v: "not_enough", text: `${count(r[2], "run", "runs")} off ${count(r[0], "ball", "balls")}, out ${count(r[1], "time", "times")}. Not adjusted for when those balls came.` }] : [];
   if (!c.out && !c.sr)
-    return untested(`${name} has faced ${r?.[0] ?? 0} balls in the nineties. A test needs ${min.nineties} or more (and, for getting out, about ${min.expected} expected dismissals there), so there is no call.`, record);
+    return untested(`${name} has faced ${count(r?.[0] ?? 0, "ball", "balls")} in the nineties. A test needs ${min.nineties} or more (and, for getting out, about ${min.expected} expected dismissals there), so there is no call.`, record);
   const measures: Measure[] = [];
   if (c.out) measures.push({
     title: "Getting out in the nineties", v: c.out.v,
@@ -161,7 +173,7 @@ export function dots(name: string, c: any, min: PlayerClaims["min"]): Reading {
     if (!side || !side.after[0]) continue;
     const [balls, w] = side.after;
     const r: Test | null = side.out;
-    const times_ = `${w} ${w === 1 ? "time" : "times"} in ${balls} balls`;
+    const times_ = `${count(w, "time", "times")} in ${count(balls, "ball", "balls")}`;
     measures.push({
       title, v: r ? r.v : "not_enough",
       text: `Straight after ${long} or more dot balls of their own, ${name} ${verb} ${times_}.` +
@@ -175,12 +187,12 @@ export function dots(name: string, c: any, min: PlayerClaims["min"]): Reading {
   return reading(name, measures, tests);
 }
 
-export function death(name: string, c: any, min: PlayerClaims["min"]): Reading {
+export function death(name: string, c: any, min: PlayerClaims["min"], overs = "16 to 20"): Reading {
   if (!c) return absent(name, "bowled");
   const r: Test | null = c.runs;
-  if (!r) return untested(`${name} has bowled ${c.balls} balls in overs 16 to 20. It takes ${min.death} to say anything.`);
+  if (!r) return untested(`${name} has bowled ${count(c.balls, "ball", "balls")} in overs ${overs}. It takes ${min.death} to say anything.`);
   return reading(name, [{
-    title: "Overs 16 to 20", v: r.v,
+    title: `Overs ${overs}`, v: r.v,
     text: `Economy ${num(r.econ, 2)} over ${r.overs} death overs, which is ${num(Math.abs(r.est), 2)} runs an over ${r.est >= 0 ? "better" : "worse"} than expected for those grounds and seasons.`,
     chart: { est: r.est, lo: r.lo, hi: r.hi, fmt: (x) => num(x, 2), axis: "runs an over saved against expected", bar: "death" },
   }], [r]);
@@ -195,4 +207,18 @@ export function chase(name: string, c: any, min: PlayerClaims["min"]): Reading {
     text: `When a chase slips, ${name} scores ${slowerBy(r.est)} than others do in the same spot, measured against how the same batter goes when the chase is on course.`,
     chart: { est: r.est, lo: r.lo, hi: r.hi, fmt: slowerPct, axis: "percent slower than others under pressure", bar: "chase" },
   }], [r]);
+}
+
+export interface FormatInfo { id: string; label: string; cases: number[] }
+
+/** One claim about one player in one format. Null for the claims that are about the league or a ground. */
+export function readClaim(n: number, name: string, player: Record<string, any>, d: PlayerClaims, fmt: FormatInfo, style: string): Reading | null {
+  if (!fmt.cases.includes(n)) return { v: "not_enough", why: `This claim does not apply in ${fmt.label}.`, measures: [], na: `Not in ${fmt.label}` };
+  if (n === 1) return matchup(name, player["1"], d.min, style);
+  if (n === 2) return nineties(name, player["2"], d.min);
+  if (n === 3) return boundary(name, player["3"], d.min);
+  if (n === 4) return dots(name, player["4"], d.min);
+  if (n === 5) return death(name, player["5"], d.min, fmt.id === "odi" ? "41 to 50" : "16 to 20");
+  if (n === 6) return chase(name, player["6"], d.min);
+  return null;
 }

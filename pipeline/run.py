@@ -35,3 +35,4 @@ if __name__ == "__main__":
     for name in names:
         for script in ["aggregate.py", *analyses(name), "player_claims.py"]:
             step(script, name)
+    step("index_players.py", names[0])  # reads every format's published files, not just the ones rebuilt

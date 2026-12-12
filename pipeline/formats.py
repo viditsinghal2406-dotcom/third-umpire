@@ -1,7 +1,8 @@
 """What differs between formats. Pick one with the FMT environment variable (default: the IPL).
 
 International matches are men's only. ODIs and T20Is are limited to games between full member nations, because
-sides further apart in strength would make one batter's record incomparable with another's.
+sides further apart in strength would make one batter's record incomparable with another's. Afghanistan is on the
+list, but Cricsheet publishes none of its matches, so none reach the site.
 """
 import os
 

@@ -86,6 +86,8 @@ export function intervals(rows: IntervalRow[], o: { min?: number; max?: number; 
       ${r.mark === undefined ? "" : `<line class="mark" x1="${x(r.mark)}" x2="${x(r.mark)}" y1="${y - 9}" y2="${y + 9}"/>`}
       <circle class="dot" cx="${x(r.est)}" cy="${y}" r="5"/>
       ${r.alt === undefined ? "" : `<circle class="alt" cx="${x(r.alt)}" cy="${y}" r="5"/>`}
+      ${r.lo < min ? `<path class="open" d="M${L - 1} ${y}l8 -5v10z"><title>the range runs past this edge</title></path>` : ""}
+      ${r.hi > max ? `<path class="open" d="M${W - R + 1} ${y}l-8 -5v10z"><title>the range runs past this edge</title></path>` : ""}
       <text class="val" x="${W - R + 8}" y="${y + 4}">${o.fmt(r.est)}</text></g>`;
   }).join("");
   const zero = o.zero === undefined ? "" : `<line class="zero" x1="${x(o.zero)}" x2="${x(o.zero)}" y1="4" y2="${h - 40}"/>`;
@@ -127,10 +129,15 @@ export function lines(xs: (string | number)[], series: Series[], label: string):
     return `${band}<path class="line ${s.cls}" d="${d}"/>${s.y.map((v, i) => v === null ? "" : `<circle class="pt ${s.cls}" cx="${x(i)}" cy="${y(v)}" r="3"><title>${s.name} ${xs[i]}: ${v.toFixed(1)}</title></circle>`).join("")}`;
   }).join("");
   const every = Math.ceil(xs.length / (W < 640 ? 4 : 8));
-  const axis = caption(W, H - 4, label);
-  return `<svg class="${size(slim)}" viewBox="0 0 ${W} ${H + axis.extra}" role="img" aria-label="${esc(label)}">
+  // long names along the bottom of a narrow drawing take turns on two rows instead of running into each other
+  const room = (every * (W - L - 16)) / Math.max(1, xs.length - 1);
+  // the first and last names are pushed inward from the ends, so allow for one and a half of them
+  const stagger = Math.max(...xs.map((v) => String(v).length)) * 7.3 * 1.5 > room - 6;
+  const drop = stagger ? 15 : 0;
+  const axis = caption(W, H - 4 + drop, label);
+  return `<svg class="${size(slim)}" viewBox="0 0 ${W} ${H + drop + axis.extra}" role="img" aria-label="${esc(label)}">
     <text class="tick" x="2" y="${y(max) + 4}">${max.toFixed(0)}</text><text class="tick" x="2" y="${y(min) + 4}">${min.toFixed(0)}</text>
-    ${paths}${xs.map((v, i) => i % every ? "" : `<text class="tick" x="${x(i)}" y="${H - 22}" text-anchor="${i === 0 ? "start" : i === xs.length - 1 ? "end" : "middle"}">${v}</text>`).join("")}
+    ${paths}${xs.map((v, i) => i % every ? "" : `<text class="tick" x="${x(i)}" y="${H - 22 + (stagger && (i / every) % 2 ? drop : 0)}" text-anchor="${i === 0 ? "start" : i === xs.length - 1 ? "end" : "middle"}">${v}</text>`).join("")}
     ${axis.svg}</svg>`;
   };
   return `<figure class="chart">${responsive(draw)}

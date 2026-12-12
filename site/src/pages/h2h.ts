@@ -1,5 +1,6 @@
 import { load, sum, type Meta, type PlayerFile } from "../data";
 import { wilson } from "../stats";
+import { count, say } from "../plain";
 import { commas, el, esc, intervals, num, pct, picker, select, tag } from "../ui";
 
 interface Pairs { ids: string[]; names: string[]; kappa: number; league_rate: number; rows: number[][] }
@@ -32,15 +33,16 @@ export async function h2h(meta: Meta): Promise<HTMLElement> {
     if (state.mode === "style") return styles(me.i);
 
     const [, , balls, runs, outs, dots, bnd, exp] = them.r;
-    out.innerHTML = `<p class="count">${commas(balls)} balls. ${runs} runs, out ${outs} ${outs === 1 ? "time" : "times"}. Strike rate ${num((100 * runs) / balls, 0)}.</p>
+    out.innerHTML = `<p class="count">${count(balls, "ball", "balls")}. ${count(runs, "run", "runs")}, out ${outs} ${outs === 1 ? "time" : "times"}. Strike rate ${num((100 * runs) / balls, 0)}.</p>
       <label class="field wide">How much should I trust the two players' general records? <span class="k"></span>
         <input type="range" min="1" max="7" step="0.05"></label>
       <div class="chartbox"></div>
-      <p class="fine">Fitted strength across all pairs: about ${commas(Math.round(pairs.kappa))} balls' worth. That is enormous. It says that
+      <p class="fine">Fitted strength across all pairs: about ${commas(Math.round(pairs.kappa))} balls' worth. That is ${pairs.kappa > 1e5 ? "enormous" : "far more than any two players meet"}. It says that
       once you know how often this batter gets out and how often this bowler takes wickets, the history between the two
-      of them adds nothing I can detect. Drag the slider left to see what believing the raw record would look like.</p>
+      of them adds ${pairs.kappa > 1e5 ? "nothing I can detect" : "very little"}. Drag the slider left to see what believing the raw record would look like.</p>
       <p>Boundary balls ${pct(bnd / balls)} (plausibly ${pct(wilson(bnd, balls)[0])} to ${pct(wilson(bnd, balls)[1])}).
       Dot balls ${pct(dots / balls)} (${pct(wilson(dots, balls)[0])} to ${pct(wilson(dots, balls)[1])}).</p>`;
+    say(root, `<p>${esc(me.name)} and ${esc(them.name)} have met for ${count(balls, "ball", "balls")}: ${count(outs, "time", "times")} out. From how each does against everybody, you would expect about ${num(balls * exp, 1)}.</p>`);
     const slider = out.querySelector("input")!, box = out.querySelector<HTMLElement>(".chartbox")!;
     slider.value = String(state.k > 0 ? state.k : Math.min(7, Math.log10(pairs.kappa)));
     const draw = () => {
@@ -58,6 +60,7 @@ export async function h2h(meta: Meta): Promise<HTMLElement> {
 
   async function styles(i: number) {
     const id = pairs.ids[i], name = pairs.names[i];
+    say(root, `<p>How often ${esc(name)} gets out to each kind of bowling, compared with what is normal for the balls faced. Right of the middle line means out more often than normal.</p>`);
     const rec = h1.batters[id];
     if (!rec) {
       const p = meta.players.find((x) => x.id === id);

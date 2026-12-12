@@ -2,8 +2,9 @@ import { FMT } from "./format";
 
 const cache = new Map<string, Promise<any>>();
 
+/** A published data file of one format; `format` "" is for the files shared by all of them. */
 export function load<T = any>(file: string, format = FMT): Promise<T> {
-  const name = `${format}/${file}`;
+  const name = format ? `${format}/${file}` : file;
   if (!cache.has(name)) {
     const p = fetch(`./data/${name}`).then((r) => {
       if (!r.ok) throw new Error(`Could not load ${name} (${r.status})`);

@@ -1,5 +1,6 @@
 import { load, minus, sum, type Meta, type Player, type PlayerFile, type Row, type Totals } from "../data";
 import { meanInterval, verdict, wilson, type Label } from "../stats";
+import { count, say } from "../plain";
 import { commas, el, esc, intervals, num, pct, picker, select, tag } from "../ui";
 
 interface League { bat: Row[]; bowl: Row[]; bat_v: Row[]; bowl_v: Row[] }
@@ -83,16 +84,17 @@ export async function explorer(meta: Meta): Promise<HTMLElement> {
     const all = venue ? sum((bat ? league.bat_v : league.bowl_v).filter(atVenue), 2) : sum((bat ? league.bat : league.bowl).filter(inGrid), 5);
     const rest = minus(all, p);
     const name = meta.players.find((x) => x.id === id)!.name;
-    if (!p.balls || !rest.balls) { out.innerHTML = `<p class="empty">${esc(name)} has no balls in that situation. Loosen a filter.</p>`; return; }
+    if (!p.balls || !rest.balls) { out.innerHTML = `<p class="empty">${esc(name)} has no balls in that situation. Loosen a filter.</p>`; say(root, `<p>${esc(name)} never met that situation. Loosen one of the choices.</p>`); return; }
     const ms = metrics(p, rest, bat, meta.deff[bat ? "bat" : "bowl"]);
     const head = call(ms[0], p.balls);
     const m = ms[0];
     const direction = m.est > m.base ? (bat ? "quicker" : "more expensive") : (bat ? "slower" : "cheaper");
-    const sentence = head === "not_enough" ? `${commas(p.balls)} balls is too few. I need at least ${MIN} before I will say anything.`
+    const sentence = head === "not_enough" ? `${count(p.balls, "ball is", "balls is")} too few. I need at least ${MIN} before I will say anything.`
       : head === "strong" || head === "some" ? `${esc(name)} is ${direction} here than the rest of the league: ${m.fmt(m.est)} against ${m.fmt(m.base)}.`
       : head === "myth" ? `Near enough the same as everyone else here: ${m.fmt(m.est)} against ${m.fmt(m.base)}.`
       : `${m.fmt(m.est)} against the league's ${m.fmt(m.base)}, but the plausible range (${m.fmt(m.lo)} to ${m.fmt(m.hi)}) is too wide to call it.`;
-    out.innerHTML = `<div class="headline">${tag(head, WORDS)}<p>${sentence}</p><p class="count">${commas(p.balls)} balls, compared with ${commas(rest.balls)} by everyone else.</p></div>
+    say(root, `<p>${sentence}</p>`);
+    out.innerHTML = `<div class="headline">${tag(head, WORDS)}<p>${sentence}</p><p class="count">${count(p.balls, "ball", "balls")}, compared with ${commas(rest.balls)} by everyone else.</p></div>
       <div class="metrics">${ms.map((x) => `<section><h3>${x.name} ${tag(call(x, p.balls), WORDS)}</h3><p class="fine">${x.help}</p>
         ${intervals([{ label: name, est: x.est, lo: x.lo, hi: x.hi, mark: x.base }], { min: 0, max: Math.max(x.hi, x.base) * 1.15, fmt: x.fmt, axis: `league ${x.fmt(x.base)}` })}</section>`).join("")}</div>`;
   }

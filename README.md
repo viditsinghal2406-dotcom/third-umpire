@@ -1,6 +1,6 @@
 # Third Umpire
 
-A hypothesis-testing lab for IPL cricket. It takes things people say about cricket, tests them on ball-by-ball data, and gives a verdict in plain English.
+A hypothesis-testing lab for cricket: the IPL, and men's T20 internationals, ODIs and Tests. It takes things people say about cricket, tests them on ball-by-ball data, and gives a verdict in plain English.
 
 Live: https://viditsinghal2406-dotcom.github.io/third-umpire/
 
@@ -8,12 +8,12 @@ Live: https://viditsinghal2406-dotcom.github.io/third-umpire/
 
 ## The verdicts
 
-On IPL matches from 2008 to 31 May 2026.
+On IPL matches from 2008 to 31 May 2026. The site shows the other formats' verdicts.
 
 | Claim | Verdict | What the numbers say |
 |---|---|---|
 | "He can't play left-arm spin" | Can't tell | No testable batter-and-style pair shows a dismissal weakness after correction; a few score clearly differently |
-| "Batters choke in the nineties" | Some evidence | Scoring is about 10% slower than expected; dismissal rate cannot be told apart |
+| "Batters choke in the nineties" | Some evidence | Scoring is about 10% slower than expected; batters are not clearly out more often |
 | "One boundary brings another" | Some evidence | 0.7 percentage points above shuffled order: detectable, too small to matter |
 | "Dot balls build pressure" | Can't tell | Odds ratio 1.11 after six or more dots, interval includes 1 |
 | "Some bowlers own the death overs" | Strong evidence | Narine, Bumrah and Malinga beat expectation clearly |
@@ -23,19 +23,20 @@ On IPL matches from 2008 to 31 May 2026.
 
 ## Formats
 
-The site has a format switch: IPL, T20 internationals, ODIs and Tests. Each is analysed entirely on its own, with its own league averages and its own corrections for checking many players. A player's record in one says nothing here about another.
+The site has a format switch: IPL, T20 internationals, ODIs and Tests. Each is analysed entirely on its own, with its own league averages and its own corrections for checking many players. A player's record in one says nothing here about another. The player page puts all four side by side, with no combined verdict.
 
 - **Men's cricket only.**
-- **ODIs and T20 internationals** count matches between today's twelve full member nations only. Sides further apart in strength would make records hard to compare. Rain-shortened matches are left out.
+- **ODIs and T20 internationals** count matches between full member nations only. Sides further apart in strength would make records hard to compare. Rain-shortened matches are left out.
+- **No Afghanistan.** Cricsheet does not publish matches involving the Afghanistan men's team or the Afghanistan Premier League, so eleven of the twelve full members appear, and Afghan players show a record only from the IPL or other countries' competitions.
 - **Tests** have no over limit, so the death-over, chasing, ground and Impact Player claims do not apply.
 - **What changes by format:** phases, what counts as a long run of dot balls (6 in T20, 10 in ODIs, 18 in Tests; each follows fewer than 1 ball in 100), balls-faced bands, how far behind a chase is (a ratio in ODIs, from the eleventh over), and the smallest boundary effect worth caring about.
 - **Outside the IPL**, bowling-type expectations also allow for Asian or other conditions and for early or late in a match, and a test needs three expected dismissals, not sixty balls.
-- **Verdicts are one-directional.** An effect the opposite way to the claim (wickets becoming less likely after dot balls in Tests, say) never counts as evidence for it.
+- **Direction matters.** For claims 1 to 5 (on getting out, for claim 1) and for every call on a player page, an effect the opposite way to the claim (wickets becoming less likely after dot balls in Tests, say) never counts as evidence for it. Claims 6 to 8 are tested both ways, and the text says which way.
 - **Limits:** grounds tests outside the IPL do not separate home advantage or team strength. Dot streaks run across breaks in play, which the data does not record, and wides are skipped rather than ending a streak. Declarations are not treated specially. A bowling style is known for at least 98.9% of deliveries in every format; the rest are left out of bowling-type comparisons. Cricsheet lists matches it does not have, and early seasons are the thinnest.
 
 ## Check a player
 
-Search any player and pick a claim to see whether it holds for them. Only some claims can be asked of one person.
+Search any player from any format. Their page is a table of claims against formats; tap a result to see the numbers behind it. Only some claims can be asked of one person. The counts below are for the IPL.
 
 | Claim | Per player | How often it holds |
 |---|---|---|
@@ -43,10 +44,14 @@ Search any player and pick a claim to see whether it holds for them. Only some c
 | Boundary after boundary | Batters | 0 of 182 |
 | Death overs | Bowlers | 6 of 117 |
 | Freezing in a chase | Batters | 0 of 137 |
-| Nineties, dot balls | Record only | Nobody has enough balls: the most faced in the nineties is 48, and 60 would be needed |
+| Nineties, dot balls | Batters; dot balls for bowlers too | In the IPL nobody has enough balls: the most faced in the nineties is 48, and 60 would be needed. Longer formats have players who do |
 | Impact Player, chasing at a ground | No | About the league or a ground, not a person |
 
 Because anyone can be looked up, each test is corrected across every player it was run on. A verdict for one player has a direction: a clear difference the opposite way does not count as support.
+
+## In plain words
+
+Every page carries a column that says what it is doing in everyday language: what the question is, how it was checked, what it says now, and what the unusual words mean. It sits beside the page on wide screens, above it on tablets, and folds to one line on phones.
 
 ## Run it
 
@@ -71,17 +76,18 @@ npm run dev                     # or: npm run build && npm run preview
 - **Ball by ball:** [Cricsheet](https://cricsheet.org), under the [Open Data Commons Attribution License](https://opendatacommons.org/licenses/by/1-0/). 1,243 matches, 295,557 deliveries. Cricsheet lists the matches it is missing on its site.
 - **Player IDs:** the Cricsheet people register.
 - **Bowling style and batting hand:** Cricsheet has neither. They come from the English Wikipedia cricketer infobox, found through Wikidata, plus three hand-entered rows. Each row in `data/styles.csv` and `data/batters.csv` carries its source. These two files are derived from Wikipedia text and are shared under [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/).
-- **Coverage:** 552 of 576 bowlers have a style (98.9% of deliveries) and 769 of 804 batters have a batting hand. The rest are "unknown" and left out of style comparisons. Wikipedia can be wrong, and a bowler who changed style has only one label.
+- **Coverage (IPL):** 552 of 576 bowlers have a style (98.9% of deliveries) and 769 of 804 batters have a batting hand. The rest are "unknown" and left out of style comparisons. Wikipedia can be wrong, and a bowler who changed style has only one label.
 - **No line, length or shot direction** in the source, so there are no pitch maps or true wagon wheels.
 - **Spot checks:** Kohli (9,336 runs) and Rohit Sharma (7,329) match Wikipedia's figures as of 31 May 2026 exactly. Dhoni's balls faced (3,957), Bumrah's wickets (187) and Rashid Khan's (179) match figures seen in search summaries whose pages I did not open, so treat those three as unconfirmed.
 - **Venues:** three renamed grounds are merged (Feroz Shah Kotla with Arun Jaitley, Sardar Patel with Narendra Modi, and the two names of the Mohali ground).
-- **Only the IPL so far.** The download step has a place for T20Is, but nothing downstream has been checked on them.
 
 ## Counting rules
 
 Wides are not legal balls and are not faced by the batter. No-balls are not legal balls, but the batter faces them. Byes and leg-byes are not charged to the bowler. Super overs are excluded. A four flagged as all-run is not a boundary. Match 419155 has a seven-ball over that Cricsheet flags as an umpire's miscount.
 
 ## Methods
+
+These describe the IPL; what changes in other formats is listed under Formats.
 
 **Matchups.** For each batter I work out how often an average batter would be out on the same balls (same bowling style, phase and balls already faced, leaving this batter out). Given the batter's total dismissals, the split across styles is then binomial if style makes no difference. An exact test gates the claim. A beta-binomial model, with one strength per style fitted across batters, gives the shrunk figure. Scoring uses the same expectation, with uncertainty based on innings, not balls.
 
@@ -111,11 +117,11 @@ Wides are not legal balls and are not faced by the batter. No-balls are not lega
 |---|---|
 | Strong evidence | Passes the gate (p < 0.05, or Benjamini-Hochberg when many are tested), and the whole interval is beyond the smallest effect worth caring about |
 | Some evidence | Passes the gate, interval excludes zero, but part of it is below that size |
-| Looks like a myth | Does not pass, and the whole interval is inside that size either side of zero |
+| Looks like a myth | Does not pass, and the top of the range, in the direction of the claim, is below that size |
 | Can't tell | Does not pass, and the interval is wider than that |
 | Not enough balls to say | Below the minimum sample |
 
-On player pages the call has a direction. Evidence means support for the claim, and "looks like a myth" means the top of the range is below the smallest effect worth caring about, so it covers both no effect and a clear effect the other way.
+Claims 1 to 5 and every player call have a direction: evidence means support for the claim, and "looks like a myth" covers both no effect and a clear effect the other way. Claims 6 to 8 and the explorer are two-sided.
 
 | Test | Smallest effect worth caring about | Minimum sample |
 |---|---|---|

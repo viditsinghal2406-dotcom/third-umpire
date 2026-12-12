@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
-import meta from "../public/data/ipl/meta.json";
+import testData from "../public/data/test/player_claims.json";
+import testMeta from "../public/data/test/meta.json";
+import testNineties from "../public/data/test/h2_nineties.json";
+import testDots from "../public/data/test/h4_dot_pressure.json";
+import { caseMeaning, verdictMeans } from "../src/plain";
 import data from "../public/data/ipl/player_claims.json";
+import index from "../public/data/players.json";
 import deathFile from "../public/data/ipl/h5_death_overs.json";
-import { boundary, chase, combine, death, dots, findPlayers, matchup, nineties, searchList, type PlayerClaims, type Test } from "../src/claims";
+import { boundary, chase, combine, death, dots, findPlayers, matchup, nineties, readClaim, searchList, type PlayerClaims, type PlayerIndex, type Test } from "../src/claims";
 
 const d = data as unknown as PlayerClaims;
 const t = (v: Test["v"], opp = false, est = 0): Test => ({ v, opp, est, lo: est - 0.1, hi: est + 0.1, balls: 500, econ: 8, overs: 40 });
-// busiest players first, as on the site
-const list = searchList(d, new Map(meta.players.map((p: any) => [p.id, (p.bat ?? 0) + (p.bowl ?? 0)])));
+// as on the site: players of the format on screen first, busiest first
+const list = searchList(index as unknown as PlayerIndex, "ipl");
 
 describe("one call from several measures", () => {
   it("takes the strongest support, and only says myth when nothing is open", () => {
@@ -43,6 +48,7 @@ describe("every player can be read for every claim", () => {
       for (const r of readings) {
         const words = [r.why, ...r.measures.map((m) => `${m.text} ${m.chart ? m.chart.fmt(m.chart.est) : ""}`)].join(" ");
         expect(words, `${name}: ${words}`).not.toMatch(bad);
+        expect(words, `${name}: ${words}`).not.toMatch(/(?<![\d.,])\b1 (balls|times|wickets|runs|dismissals)\b/);
       }
     }
   });
@@ -107,5 +113,40 @@ describe("guards", () => {
   });
   it("only tests the nineties where there are enough balls there", () => {
     for (const c of Object.values(d.players)) if (c["2"]?.sr || c["2"]?.out) expect(c["2"].in90[0]).toBeGreaterThanOrEqual(d.min.nineties);
+  });
+});
+
+describe("across formats", () => {
+  const tests = testData as unknown as PlayerClaims;
+  const inTests = { id: "test", label: "Tests", cases: testMeta.cases };
+
+  it("finds someone who never played the format on screen, after those who did", () => {
+    const anderson = findPlayers(list, "James Anderson");
+    expect(anderson.length).toBeGreaterThan(0);
+    expect((index as unknown as PlayerIndex)[anderson[0].id][2].ipl).toBeUndefined();
+  });
+
+  it("says which claims a format cannot be asked", () => {
+    const kohli = tests.players["ba607b88"];
+    for (const n of [5, 6, 7, 8]) expect(readClaim(n, "V Kohli", kohli, tests, inTests, "Left-arm spin")?.na).toBe("Not in Tests");
+    for (const n of [1, 2, 3, 4]) expect(readClaim(n, "V Kohli", kohli, tests, inTests, "Left-arm spin")).toBeTruthy();
+  });
+
+  it("names the right death overs", () => {
+    expect(death("A", { balls: 10 }, d.min, "41 to 50").why).toContain("41 to 50");
+    const odi = { id: "odi", label: "ODIs", cases: [5] };
+    expect(readClaim(5, "A", { "5": { balls: 10 } }, d, odi, "Left-arm spin")!.why).toContain("41 to 50");
+  });
+});
+
+describe("the plain words agree with the direction of the numbers", () => {
+  it("says the reverse happens, not that the effect is small, when the data lean the other way", () => {
+    for (const [n, d, v] of [[4, testDots, testDots.verdict], [2, testNineties, "myth"]] as const) {
+      const words = caseMeaning(n, d, v as Test["v"]);
+      expect(words).toContain("reverse");
+      expect(words).not.toContain("too small");
+    }
+    expect(verdictMeans("myth")).toContain("too small");
+    expect(chase("A", { sr: t("myth", true, -0.3) }, d.min).opp).toBe(true);
   });
 });

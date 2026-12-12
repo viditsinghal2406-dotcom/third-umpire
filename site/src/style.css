@@ -6,7 +6,7 @@
   --mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 * { box-sizing: border-box; }
-:root { --page: 48.75rem; }
+:root { --page: 48.75rem; --side: 17rem; --wide: var(--page); }
 /* large monitors: bigger type, and a column that grows with it */
 @media (min-width: 1400px) and (min-height: 700px) { :root { font-size: 112.5%; --page: 52rem; } }
 @media (min-width: 2200px) and (min-height: 1000px) { :root { font-size: 137.5%; } }
@@ -16,7 +16,7 @@ body {
 }
 a { color: var(--ink); text-decoration-color: var(--margin); text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--margin); outline-offset: 2px; }
-.masthead { display: flex; flex-wrap: wrap; gap: .5rem 2rem; align-items: baseline; padding: 1rem max(1rem, calc(50% - var(--page) / 2)); border-bottom: 3px double var(--ink); }
+.masthead { display: flex; flex-wrap: wrap; gap: .5rem 2rem; align-items: baseline; padding: 1rem max(1rem, calc(50% - var(--wide) / 2)); border-bottom: 3px double var(--ink); }
 .masthead .name { font: 700 1.9rem/1 var(--display); text-transform: uppercase; letter-spacing: .04em; text-decoration: none; }
 .masthead nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; font: 600 1rem var(--display); text-transform: uppercase; letter-spacing: .06em; }
 .masthead nav a { text-decoration: none; padding: .2rem 0; border-bottom: 2px solid transparent; }
@@ -28,7 +28,7 @@ h2 { font-size: 1.65rem; font-weight: 600; margin: 0 0 .5rem; }
 h3 { font-size: 1.25rem; font-weight: 600; margin: 1.2rem 0 .2rem; }
 .lede { font-size: 1.2rem; }
 .fine, footer, .count, .legend { font-size: .92rem; color: var(--pencil); }
-footer { max-width: var(--page); margin: 0 auto; padding: 1rem; border-top: 1px solid var(--ink); }
+footer { max-width: var(--wide); margin: 0 auto; padding: 1rem; border-top: 1px solid var(--ink); }
 .book { width: 100%; border-collapse: collapse; margin: 1.5rem 0 2.5rem; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
 .book th, .plain th { font: 600 .9rem var(--display); text-transform: uppercase; letter-spacing: .06em; text-align: left; border-bottom: 1px solid var(--ink); padding: .4rem .5rem; }
 .book td { border-bottom: 1px solid var(--rule); padding: .7rem .5rem; vertical-align: top; }
@@ -64,6 +64,7 @@ button.link { border: 0; background: none; padding: 0; text-decoration: underlin
 .chart svg.slim { display: none; }
 @media (max-width: 560px) { .chart svg.wide { display: none; } .chart svg.slim { display: block; } }
 .chart .rule { stroke: var(--rule); }
+.chart .open { fill: var(--ink); }
 .chart .whisker { stroke: var(--ink); stroke-width: 2; }
 .chart .mark { stroke: var(--margin); stroke-width: 3; }
 .chart .zero { stroke: var(--margin); stroke-width: 1.5; stroke-dasharray: 4 3; }
@@ -120,16 +121,65 @@ figcaption { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .9rem; }
 .masthead .search { flex-basis: 100%; max-width: 24rem; }
 /* these two pages carry their own search box */
 body[data-route="home"] .masthead .search, body[data-route="player"] .masthead .search { display: none; }
-.formats { display: flex; flex-wrap: wrap; gap: .25rem 1rem; max-width: var(--page); margin: 0 auto; padding: .6rem 1rem 0; font: 600 .9rem var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--pencil); }
+.formats { display: flex; flex-wrap: wrap; gap: .25rem 1rem; max-width: var(--wide); margin: 0 auto; padding: .6rem 1rem 0; font: 600 .9rem var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--pencil); }
 .formats a { text-decoration: none; border-bottom: 2px solid transparent; }
 .formats a[aria-current] { border-color: var(--margin); }
-.claims { list-style: none; padding: 0; margin: 1rem 0 2rem; border-top: 2px solid var(--ink); }
-.claims li { border-bottom: 1px solid var(--rule); }
-.claims button { display: flex; justify-content: space-between; align-items: center; gap: .75rem; width: 100%; border: 0; border-left: 4px solid transparent; border-radius: 0; background: none; padding: .6rem .5rem; text-align: left; font: 400 1.05rem var(--body); }
-.claims button[aria-pressed="true"] { border-left-color: var(--margin); background: var(--paper-2); }
-.claims .tag { flex: 0 0 auto; max-width: 45%; text-align: center; }
-.detail { scroll-margin-top: 1rem; }
 .measure { border-top: 1px solid var(--rule); }
+.shell { max-width: var(--wide); margin: 0 auto; display: flex; flex-direction: column; }
+.shell main { width: 100%; min-width: 0; }
+.explain { margin: .75rem 1rem 0; padding: .55rem .9rem; border: 1px solid var(--pencil); border-top: 4px solid var(--margin); background: #fbf8ef; font-size: .97rem; line-height: 1.45; }
+.explain summary { cursor: pointer; font: 700 1rem var(--display); text-transform: uppercase; letter-spacing: .08em; }
+.explain h3 { font-size: 1.05rem; margin: .9rem 0 .15rem; }
+.explain p { margin: .15rem 0 .4rem; }
+.explain dl { margin: 0; }
+.explain dt { font-weight: 600; margin-top: .45rem; }
+.explain dd { margin: 0; color: var(--pencil); }
+/* on tablets it sits above the page, so set it in two columns to keep the page's own start in view */
+@media (min-width: 561px) and (max-width: 999px) {
+  #explain { columns: 2; column-gap: 1.5rem; }
+  #explain h3 { break-after: avoid; }
+  #explain p, #explain dl > * { break-inside: avoid; }
+}
+/* from here there is room for the explanation to stand beside the page as its own column */
+@media (min-width: 1000px) {
+  :root { --wide: calc(var(--page) + var(--side)); }
+  .shell { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); align-items: start; }
+  .shell main { grid-column: 1; grid-row: 1; }
+  .explain { grid-column: 2; grid-row: 1; margin: 1.6rem 1rem 1rem 0; }
+  .explain summary { cursor: default; pointer-events: none; list-style: none; }
+  .explain summary::-webkit-details-marker { display: none; }
+}
+@media (min-width: 1000px) and (min-height: 600px) {
+  .explain { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.player .search { margin-bottom: 1.4rem; }
+.formats-table { margin: .75rem 0; }
+.grid { width: 100%; border-collapse: collapse; table-layout: fixed; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.grid thead th { font: 600 .95rem var(--display); text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid var(--ink); padding: .4rem .25rem; }
+.grid thead th:first-child { width: 36%; text-align: left; }
+.grid thead th.here a { border-bottom: 2px solid var(--margin); }
+.grid tbody th, .grid td { border-bottom: 1px solid var(--rule); padding: .3rem .25rem; text-align: center; vertical-align: middle; }
+.grid tbody th { text-align: left; font-weight: 400; }
+.grid td.here { background: var(--paper-2); }
+.grid .claim { width: 100%; border: 0; border-left: 4px solid transparent; border-radius: 0; background: none; padding: .35rem .4rem; text-align: left; font: 400 1rem/1.35 var(--body); }
+.grid tr.on .claim { border-left-color: var(--margin); }
+.grid .cell { display: block; width: 100%; border: 1px solid transparent; border-radius: 3px; background: none; padding: .35rem .1rem; text-align: center; text-decoration: none; }
+.grid a.cell:hover, .grid button.cell:hover { border-color: var(--pencil); background: #fbf8ef; }
+.grid button.cell[aria-pressed="true"] { border-color: var(--ink); background: #fbf8ef; }
+.grid .tag { padding: .15rem .3rem; letter-spacing: .04em; }
+.grid .none { font: 400 .85rem/1.25 var(--body); color: var(--pencil); }
+/* a phone held upright: each claim becomes a block, with the four formats beneath it */
+@media (max-width: 640px) {
+  .grid, .grid tbody { display: block; }
+  .grid thead { display: none; }
+  .grid tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--ink); padding-bottom: .35rem; }
+  .grid tbody th { grid-column: 1 / -1; border: 0; }
+  .grid td { border: 0; padding: .25rem .1rem; }
+  .grid td::before { content: attr(data-label); display: block; font: 600 .8rem var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--pencil); }
+}
+@media (max-width: 380px) { .grid tr { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.detail { scroll-margin-top: 1rem; }
 .pager { display: flex; justify-content: space-between; border-top: 3px double var(--ink); padding-top: 1rem; }
 @media (max-width: 560px) {
   .book thead { display: none; }
