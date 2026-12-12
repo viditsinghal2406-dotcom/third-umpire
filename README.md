@@ -102,6 +102,8 @@ Wides are not legal balls and are not faced by the batter. No-balls are not lega
 | Can't tell | Does not pass, and the interval is wider than that |
 | Not enough balls to say | Below the minimum sample |
 
+On player pages the call has a direction. Evidence means support for the claim, and "looks like a myth" means the top of the range is below the smallest effect worth caring about, so it covers both no effect and a clear effect the other way.
+
 | Test | Smallest effect worth caring about | Minimum sample |
 |---|---|---|
 | Matchup dismissals | odds ratio 1.5 | 15 dismissals, 300 balls; 60 balls against the style |

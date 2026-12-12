@@ -60,13 +60,13 @@ def boundaries(f, reps=5000, seed=17):
     mean, sd = null.mean(axis=0), null.std(axis=0)
     ok = np.array([balls[x] >= H3.MIN_BALLS for x in ids]) & (n1 >= BOUNDARY_MIN_PAIRS) & (n0 >= BOUNDARY_MIN_PAIRS) & (sd > 0)
     excess = obs - mean
-    # two-sided around the player's own shuffled mean, which sits above zero
+    # two-sided around the player's own shuffled mean, which is not zero
     pv = (1 + (np.abs(null - mean) >= np.abs(excess)).sum(axis=0)) / (1 + reps)
     sig, level = gate(pv[ok])
     z = sps.norm.ppf(0.5 + level / 2)
     res = {}
     for i, s in zip(np.flatnonzero(ok), sig):
-        res[ids[i]] = test(excess[i], excess[i] - z * sd[i], excess[i] + z * sd[i], MEAN["boundary"], bool(s),
+        res[ids[i]] = test(excess[i], excess[i] - z * sd[i], excess[i] + z * sd[i], MEAN["boundary"], bool(s), p=r4(pv[i]),
                            after=int(n1[i]), gap=r4(obs[i]), usual=r4(mean[i]))
     pairs = {ids[i]: int(n1[i]) for i in range(len(ids))}
     return res, pairs, {k: int(v) for k, v in balls.items()}
@@ -137,8 +137,10 @@ def build(b):
     have = f1.groupby("batter_id").agg(balls=("out", "size"), D=("out", "sum"))
     for pid in batter_ids:
         styles = {}
-        for s, r in h1.get(pid, {}).get("styles", {}).items():
-            row = {"balls": r["balls"], "d": r["d"], "exp": r["exp"]}
+        mine = h1.get(pid, {}).get("styles", {})
+        total = sum(r["exp"] for r in mine.values())
+        for s, r in mine.items():
+            row = {"balls": r["balls"], "d": r["d"], "exp": round(h1[pid]["D"] * r["exp"] / total, 2)}
             if r["balls"] >= H1.MIN_STYLE_BALLS:
                 row["out"] = from_interval(r["or"], r["lo"], r["hi"], passed(r["v"]), MEAN["matchup_out"])
                 if "sr" in r:
@@ -192,7 +194,8 @@ def build(b):
             "min": {"d": H1.MIN_D, "balls": H1.MIN_BALLS, "style_balls": H1.MIN_STYLE_BALLS, "nineties": MIN_90S,
                     "boundary_balls": H3.MIN_BALLS, "boundary_pairs": BOUNDARY_MIN_PAIRS,
                     "death": MIN_DEATH_BALLS, "chase": H6.MIN_EACH},
-            "tested": tested_counts(players), "styles": C.GROUPS}
+            "tested": tested_counts(players), "styles": C.GROUPS,
+            "meaningful": {k: r4(v) for k, v in MEAN.items()}}
 
 
 def tested_counts(players):

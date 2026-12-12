@@ -109,6 +109,7 @@ figcaption { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .9rem; }
 .search input { flex: 1 1 14rem; min-width: 0; font: 400 .95rem var(--mono); color: var(--ink); background: #fbf8ef; border: 1px solid var(--pencil); border-radius: 2px; padding: .45rem .5rem; }
 .search .miss { flex-basis: 100%; font-size: .92rem; color: var(--out); }
 .search .miss:empty { display: none; }
+.search .miss button { display: block; color: var(--ink); }
 .masthead .search { flex-basis: 100%; max-width: 24rem; }
 /* these two pages carry their own search box */
 body[data-route="home"] .masthead .search, body[data-route="player"] .masthead .search { display: none; }

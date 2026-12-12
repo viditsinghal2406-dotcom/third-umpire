@@ -52,7 +52,8 @@ def permutation_test(labels, nxt, blocks, reps, rng, by=None, n_by=None):
     null = np.array(null)
     if by is None:
         return obs_v, null, stats.permutation_pvalue(None, obs_v, null)
-    p = (1 + (np.abs(null) >= np.abs(obs_v)).sum(axis=0)) / (1 + reps)
+    mid = null.mean(axis=0)  # one batter's shuffled gap is not centred on zero
+    p = (1 + (np.abs(null - mid) >= np.abs(obs_v - mid)).sum(axis=0)) / (1 + reps)
     return obs_v, null, p
 
 

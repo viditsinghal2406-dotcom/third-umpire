@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import meta from "../public/data/meta.json";
 import data from "../public/data/player_claims.json";
-import { boundary, chase, combine, death, dots, findPlayer, matchup, nineties, searchList, type PlayerClaims, type Test } from "../src/claims";
+import deathFile from "../public/data/h5_death_overs.json";
+import { boundary, chase, combine, death, dots, findPlayers, matchup, nineties, searchList, type PlayerClaims, type Test } from "../src/claims";
 
 const d = data as unknown as PlayerClaims;
 const t = (v: Test["v"], opp = false, est = 0): Test => ({ v, opp, est, lo: est - 0.1, hi: est + 0.1, balls: 500, econ: 8, overs: 40 });
@@ -20,7 +21,7 @@ describe("one call from several measures", () => {
 describe("direction is put into words correctly", () => {
   it("chasing: positive supports the claim, a clear negative points the other way", () => {
     const up = chase("A", { sr: t("some", false, 0.3) }, d.min);
-    expect(up.why).toContain("claim holds");
+    expect(up.why).toContain("back the claim");
     expect(up.measures[0].text).toContain("slower");
     const down = chase("A", { sr: t("myth", true, -0.3) }, d.min);
     expect(down.why).toContain("other way");
@@ -80,9 +81,27 @@ describe("a player who meets the bar has a result", () => {
 
 describe("search", () => {
   it("finds players by full name, short name or surname", () => {
-    for (const q of ["Virat Kohli", "V Kohli", "virat", "kohli virat"]) expect(findPlayer(list, q)?.short).toBe("V Kohli");
-    expect(findPlayer(list, "Jasprit")?.short).toBe("JJ Bumrah");
-    expect(findPlayer(list, "")).toBeUndefined();
-    expect(findPlayer(list, "zzzz")).toBeUndefined();
+    for (const q of ["Virat Kohli", "V Kohli", "virat", "kohli virat"]) expect(findPlayers(list, q)[0]?.short).toBe("V Kohli");
+    expect(findPlayers(list, "Jasprit")[0]?.short).toBe("JJ Bumrah");
+    expect(findPlayers(list, "")).toEqual([]);
+    expect(findPlayers(list, "zzzz")).toEqual([]);
+    expect(findPlayers(list, "sharma").length).toBeGreaterThan(1);
+  });
+});
+
+describe("guards", () => {
+  it("does not write off left-arm spin on one kind alone", () => {
+    const c = { balls: 900, D: 40, styles: { "LA orthodox": { balls: 200, d: 3, exp: 8, out: t("myth") }, "LA wrist": { balls: 30, d: 0, exp: 1 } } };
+    const r = matchup("A", c, d.min, "Left-arm spin");
+    expect(r.v).toBe("cant_tell");
+    expect(r.why).toContain("30 balls");
+  });
+  it("keeps the case file's strong death bowlers on their side of the claim", () => {
+    const strong = (deathFile.bowlers as any[]).filter((b) => b.verdict === "strong");
+    expect(strong.length).toBeGreaterThan(0);
+    for (const b of strong) expect(["strong", "some"]).toContain(d.players[b.id]["5"].runs.v);
+  });
+  it("has nobody with enough balls in the nineties, as the page says", () => {
+    for (const c of Object.values(d.players)) expect(c["2"]?.in90?.[0] ?? 0).toBeLessThan(d.min.nineties);
   });
 });

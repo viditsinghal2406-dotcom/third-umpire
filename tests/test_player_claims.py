@@ -45,3 +45,7 @@ def test_boundary_tests_quiet_when_order_is_random(balls):
         hits, n = hits + h, n + m
     assert n > 200
     assert hits / n < 0.02
+    # the gate passing nothing is easy; the raw p-values must also be honest on null data
+    raw = [t["p"] for t in P.boundaries(base.assign(boundary=stats.shuffle_within(
+        base.boundary.values, pd.factorize(base.block.values)[0], rng)), reps=1500)[0].values()]
+    assert 0.01 < np.mean(np.array(raw) < 0.05) < 0.10

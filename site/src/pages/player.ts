@@ -1,5 +1,5 @@
 import { load, type Meta } from "../data";
-import { boundary, chase, death, dots, findPlayer, bowlingTypes, LEFT_ARM, matchup, matchupClaim, nineties, searchList, type PlayerClaims, type Reading, type SearchPlayer } from "../claims";
+import { boundary, chase, death, dots, findPlayers, bowlingTypes, LEFT_ARM, matchup, matchupClaim, nineties, searchList, type PlayerClaims, type Reading, type SearchPlayer } from "../claims";
 import { decision, el, esc, intervals, select, tag } from "../ui";
 import { CLAIMS } from "./cases";
 
@@ -27,14 +27,25 @@ export function searchBox(meta: Meta, idSuffix: string): HTMLElement {
     options.innerHTML = list.map((p) => `<option value="${esc(p.name)}">`).join("");
     return list;
   };
+  const open = (p: SearchPlayer) => {
+    input.value = "";
+    miss.textContent = "";
+    input.blur();
+    location.hash = `#/player/${p.id}`;
+  };
   const go = async () => {
     try {
-      const hit = findPlayer(await fill(), input.value);
-      miss.textContent = hit || !input.value.trim() ? "" : "No player by that name in the IPL data.";
-      if (!hit) return;
-      input.value = "";
-      input.blur();
-      location.hash = `#/player/${hit.id}`;
+      const found = findPlayers(await fill(), input.value);
+      miss.textContent = found.length || !input.value.trim() ? "" : "No player by that name in the IPL data.";
+      if (found.length === 1) open(found[0]);
+      else if (found.length) {
+        miss.textContent = found.length > 8 ? `${found.length} players match. The busiest eight:` : "Which one?";
+        for (const p of found.slice(0, 8)) {
+          const b = el(`<button type="button" class="link">${esc(p.name)}</button>`);
+          b.addEventListener("click", () => open(p));
+          miss.append(b);
+        }
+      }
     } catch (e) {
       console.error(e);
       miss.textContent = "The player list did not load.";
@@ -71,7 +82,8 @@ export async function playerPage(meta: Meta, id: string | undefined, claimArg: s
   const name = full ?? short;
   title.textContent = name;
   let style = LEFT_ARM;
-  const claimText = (n: number) => (n === 1 ? matchupClaim(style) : CLAIMS[n - 1]);
+  const about: Record<number, string> = { 3: "His boundaries come in bunches.", 5: "He owns the death overs.", 6: "He freezes when the rate climbs." };
+  const claimText = (n: number) => (n === 1 ? matchupClaim(style) : about[n] ? `\u201c${about[n]}\u201d` : CLAIMS[n - 1]);
   root.querySelector(".fileno")!.textContent = short === name ? "Player check" : `Player check \u00b7 ${short}`;
   let current = Math.min(8, Math.max(1, Number(claimArg) || 1));
 
@@ -89,7 +101,7 @@ export async function playerPage(meta: Meta, id: string | undefined, claimArg: s
     const count = (x: number) => x.toLocaleString("en-US");
     if (n === 1) {
       const out = d.tested["1_out"], sr = d.tested["1_sr"];
-      return `<p class="fine">For comparison, across all batters and all seven bowling types (${count(out[0])} pairs): ${out[1]} show the weakness on getting out. On scoring, ${sr[1]} are clearly slower and ${sr[2]} clearly quicker.</p>`;
+      return `<p class="fine">For comparison, across every batter and bowling type with enough record (${count(out[0])} pairs): ${out[1]} show the weakness on getting out. On scoring, ${sr[1]} are clearly slower and ${sr[2]} clearly quicker.</p>`;
     }
     const keys: Record<number, string> = { 3: "3_rate", 5: "5_runs", 6: "6_sr" };
     const t = d.tested[keys[n]];
@@ -120,9 +132,10 @@ export async function playerPage(meta: Meta, id: string | undefined, claimArg: s
       detail.firstElementChild!.append(select("Type of bowling", bowlingTypes(d.styles).map((s) => [s, s]), style, (v) => { style = v; drawList(); drawDetail(); }));
     }
     detail.append(decision(r.v, claimText(current), esc(r.why)));
+    if (r.v === "myth") detail.append(el(`<p class="fine">On a player page "looks like a myth" runs one way only: it covers both "about average" and "clearly the opposite".</p>`));
     for (const m of r.measures) {
       detail.append(el(`<section class="measure"><h3>${m.title} ${m.v === "not_enough" ? "" : tag(m.v)}</h3><p>${esc(m.text)}</p>
-        ${m.chart ? intervals([{ label: short, est: m.chart.est, lo: m.chart.lo, hi: m.chart.hi }], { zero: 0, fmt: m.chart.fmt, axis: m.chart.axis }) : ""}</section>`));
+        ${m.chart ? intervals([{ label: short, est: m.chart.est, lo: m.chart.lo, hi: m.chart.hi, mark: d.meaningful[m.chart.bar] }], { zero: 0, fmt: m.chart.fmt, axis: m.chart.axis }) + `<p class="fine">Red tick: the smallest effect worth caring about. The line is a wide range on purpose, set for checking every player at once.</p>` : ""}</section>`));
     }
     detail.insertAdjacentHTML("beforeend", `${context(current)}<p><a href="#/case/${current}">How this claim was tested</a></p>`);
   };

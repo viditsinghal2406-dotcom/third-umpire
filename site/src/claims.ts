@@ -8,6 +8,7 @@ export interface PlayerClaims {
   min: Record<string, number>;
   tested: Record<string, [number, number, number]>;
   styles: string[];
+  meaningful: Record<string, number>;
 }
 
 /** One call from several measures of the same claim: the strongest support wins; "myth" needs no open measure. */
@@ -25,13 +26,14 @@ export function searchList(d: PlayerClaims, balls: Map<string, number>): SearchP
     .sort((a, b) => (balls.get(b.id) ?? 0) - (balls.get(a.id) ?? 0));
 }
 
-/** Exact name first, then every word of the query somewhere in the name. The list is already busiest-first. */
-export function findPlayer(list: SearchPlayer[], query: string): SearchPlayer | undefined {
+/** An exact name gives that player alone; otherwise everyone whose name has every word typed, busiest first. */
+export function findPlayers(list: SearchPlayer[], query: string): SearchPlayer[] {
   const q = query.trim().toLowerCase();
-  if (!q) return undefined;
+  if (!q) return [];
+  const exact = list.filter((p) => p.name.toLowerCase() === q || p.short.toLowerCase() === q);
+  if (exact.length) return exact;
   const words = q.split(/\s+/);
-  return list.find((p) => p.name.toLowerCase() === q || p.short.toLowerCase() === q)
-    ?? list.find((p) => words.every((w) => p.name.toLowerCase().includes(w)));
+  return list.filter((p) => words.every((w) => p.name.toLowerCase().includes(w)));
 }
 
 const times = (x: number) => `${Math.exp(x).toFixed(2)}×`;
@@ -42,24 +44,23 @@ const slowerBy = (est: number) => {
 };
 // label for a slowing estimate, on the same footing as the sentence beside it
 const slowerPct = (x: number) => `${Math.round(-100 * Math.expm1(-x))}%`;
-const per = (w: number, n: number) => (n ? `${num((100 * w) / n)}%` : "none");
 
-export interface Measure { title: string; v: Label; text: string; chart?: { est: number; lo: number; hi: number; axis: string; fmt: (x: number) => string } }
+export interface Measure { title: string; v: Label; text: string; chart?: { est: number; lo: number; hi: number; axis: string; fmt: (x: number) => string; bar: string } }
 export interface Reading { v: Label; why: string; measures: Measure[] }
 
 const untested = (why: string, measures: Measure[] = []): Reading => ({ v: "not_enough", why, measures });
 
 function summary(v: Label, opp: boolean, name: string): string {
-  if (v === "strong") return `For ${name} the claim holds, by a margin that matters.`;
-  if (v === "some") return `For ${name} the claim holds, though the effect may be small.`;
+  if (v === "strong") return `For ${name} the data back the claim, by a margin that matters.`;
+  if (v === "some") return `For ${name} the data back the claim, though the effect may be small.`;
   if (opp) return `For ${name} the data point clearly the other way.`;
-  if (v === "myth") return `For ${name} an effect big enough to matter is ruled out.`;
+  if (v === "myth") return `For ${name} an effect big enough to matter is outside the likely range.`;
   return `For ${name} this could go either way: the data neither confirm nor rule it out.`;
 }
 
 const reading = (name: string, measures: Measure[], tests: (Test | undefined)[]): Reading => {
   const v = combine(tests);
-  const opp = tests.some((t) => t?.opp) && v !== "strong" && v !== "some";
+  const opp = v === "myth" && tests.some((t) => t?.opp);
   return { v, why: summary(v, opp, name), measures };
 };
 
@@ -94,17 +95,20 @@ export function matchup(name: string, c: any, min: PlayerClaims["min"], type: st
     const label = GROUPS[type] ? `, ${kind}` : "";
     measures.push({
       title: `Getting out${label}`, v: row.out.v,
-      text: `Out ${row.d} times in ${row.balls} balls of ${kind}. An average batter in the same situations would be out about ${num(row.exp)} times.`,
-      chart: { est: row.out.est, lo: row.out.lo, hi: row.out.hi, fmt: times, axis: "odds of being out to it, against expected" },
+      text: `Out ${row.d} times in ${row.balls} balls of ${kind}. Given how often this batter gets out overall, about ${num(row.exp)} of those dismissals would be expected against it.`,
+      chart: { est: row.out.est, lo: row.out.lo, hi: row.out.hi, fmt: times, axis: "odds of being out to it, against expected", bar: "matchup_out" },
     });
     if (row.sr) measures.push({
       title: `Scoring${label}`, v: row.sr.v,
       text: `Scoring against ${kind} is ${slowerBy(row.sr.est)} than this batter's own level against other bowling.`,
-      chart: { est: row.sr.est, lo: row.sr.lo, hi: row.sr.hi, fmt: slowerPct, axis: "percent slower against this type" },
+      chart: { est: row.sr.est, lo: row.sr.lo, hi: row.sr.hi, fmt: slowerPct, axis: "percent slower against this type", bar: "matchup_sr" },
     });
   }
   const r = reading(name, measures, tested.map(([, row]) => row.out));
+  const thin = rows.filter(([, row]) => !row.out);
+  if (thin.length && r.v === "myth") r.v = "cant_tell", r.why = summary("cant_tell", false, name);
   r.why = `On getting out, which is what the case file judges: ${r.why}`;
+  for (const [k, row] of thin) r.why += ` This rests on one kind only: ${row.balls} balls of ${KIND[k]} are too few to judge.`;
   const slower = tested.some(([, row]) => row.sr?.v === "strong" || row.sr?.v === "some");
   const quicker = tested.some(([, row]) => row.sr?.opp);
   if (slower) r.why += ` Scoring is a separate question, and there ${name} is clearly slower against it.`;
@@ -113,13 +117,10 @@ export function matchup(name: string, c: any, min: PlayerClaims["min"], type: st
 }
 
 export function nineties(name: string, c: any, min: PlayerClaims["min"]): Reading {
-  const line = (title: string, r: number[] | undefined): Measure[] => r ? [{
-    title, v: "not_enough", text: `${r[2]} runs off ${r[0]} balls (strike rate ${num((100 * r[2]) / r[0], 0)}), out ${r[1]} ${r[1] === 1 ? "time" : "times"}.`,
-  }] : [];
-  const faced = c?.in90?.[0] ?? 0;
+  const r: number[] | undefined = c?.in90;
   return untested(
-    `${name} has faced ${faced} balls in the nineties. A fair test needs at least ${min.nineties}, and no batter in this data has that many, so the record is shown without a call.`,
-    [...line("Batting on 90 to 99", c?.in90), ...line("Batting on 70 to 89", c?.before)],
+    `${name} has faced ${r?.[0] ?? 0} balls in the nineties. A fair test needs at least ${min.nineties}, and no batter in this data has that many, so there is no call.`,
+    r ? [{ title: "Record from 90 to 99", v: "not_enough", text: `${r[2]} runs off ${r[0]} balls, out ${r[1]} ${r[1] === 1 ? "time" : "times"}. Not adjusted for when those balls came, and too few to compare with anything.` }] : [],
   );
 }
 
@@ -129,19 +130,19 @@ export function boundary(name: string, c: any, min: PlayerClaims["min"]): Readin
   const pts = (x: number) => `${x > 0 ? "+" : ""}${num(100 * x)}`;
   return reading(name, [{
     title: "The ball after a boundary", v: r.v,
-    text: `Across ${r.after} balls after a boundary, another one was ${pts(r.gap)} points more likely than after other shots. Shuffling the order of the same balls gives ${pts(r.usual)} by itself, so the part left over is ${pts(r.est)} points.`,
-    chart: { est: r.est, lo: r.lo, hi: r.hi, fmt: pts, axis: "extra chance of a boundary, percentage points" },
+    text: `Across ${r.after} balls after a boundary, the chance of another was ${num(Math.abs(100 * r.gap))} points ${r.gap < 0 ? "lower" : "higher"} than after any other ball. Shuffling the order of the same balls gives a gap of ${pts(r.usual)} points by itself, so the part left over is ${pts(r.est)} points.`,
+    chart: { est: r.est, lo: r.lo, hi: r.hi, fmt: pts, axis: "extra chance of a boundary, percentage points", bar: "boundary" },
   }], [r]);
 }
 
 export function dots(name: string, c: any): Reading {
-  const line = (title: string, verb: string, r: { after: number[]; all: number[] } | undefined): Measure[] => r ? [{
+  const line = (title: string, verb: string, r: { after: number[] } | undefined): Measure[] => r ? [{
     title, v: "not_enough",
-    text: `Straight after six or more dot balls, ${verb} ${r.after[1]} times in ${r.after[0]} balls (${per(r.after[1], r.after[0])}). Over all balls the figure is ${per(r.all[1], r.all[0])}.`,
+    text: `Straight after six or more dot balls (by either batter), ${verb} ${r.after[1]} ${r.after[1] === 1 ? "time" : "times"} in ${r.after[0]} balls. Run-outs are not counted. Too few to say what is normal for one player.`,
   }] : [];
   return untested(
-    `Six dots in a row is rare, so one player never builds up enough of these balls to test. The record is shown without a call.`,
-    [...line("Batting", `${name} was out`, c?.bat), ...line("Bowling", `${name} took a wicket`, c?.bowl)],
+    `Six dots in a row is rare, so one player never builds up enough of these balls to test. There is no call.`,
+    [...line("Batting record", `${name} was out`, c?.bat), ...line("Bowling record", `${name} took a wicket`, c?.bowl)],
   );
 }
 
@@ -151,7 +152,7 @@ export function death(name: string, c: any, min: PlayerClaims["min"]): Reading {
   return reading(name, [{
     title: "Overs 16 to 20", v: r.v,
     text: `Economy ${num(r.econ, 2)} over ${r.overs} death overs, which is ${num(Math.abs(r.est), 2)} runs an over ${r.est >= 0 ? "better" : "worse"} than expected for those grounds and seasons.`,
-    chart: { est: r.est, lo: r.lo, hi: r.hi, fmt: (x) => num(x, 2), axis: "runs an over saved against expected" },
+    chart: { est: r.est, lo: r.lo, hi: r.hi, fmt: (x) => num(x, 2), axis: "runs an over saved against expected", bar: "death" },
   }], [r]);
 }
 
@@ -161,6 +162,6 @@ export function chase(name: string, c: any, min: PlayerClaims["min"]): Reading {
   return reading(name, [{
     title: "When the required rate climbs", v: r.v,
     text: `When a chase slips, ${name} scores ${slowerBy(r.est)} than others do in the same spot, measured against how the same batter goes when the chase is on course.`,
-    chart: { est: r.est, lo: r.lo, hi: r.hi, fmt: slowerPct, axis: "percent slower than others under pressure" },
+    chart: { est: r.est, lo: r.lo, hi: r.hi, fmt: slowerPct, axis: "percent slower than others under pressure", bar: "chase" },
   }], [r]);
 }
