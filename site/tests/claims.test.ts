@@ -37,7 +37,7 @@ describe("every player can be read for every claim", () => {
     const bad = /NaN|undefined|Infinity|\[object/;
     for (const [id, c] of Object.entries(d.players)) {
       const name = d.names[id][0];
-      const readings = [matchup(name, c["1"], d.min, "LA orthodox"), matchup(name, c["1"], d.min, "Legbreak"), nineties(name, c["2"], d.min),
+      const readings = [matchup(name, c["1"], d.min, "Left-arm spin"), matchup(name, c["1"], d.min, "Legbreak"), nineties(name, c["2"], d.min),
         boundary(name, c["3"], d.min), dots(name, c["4"]), death(name, c["5"], d.min), chase(name, c["6"], d.min)];
       for (const r of readings) {
         const words = [r.why, ...r.measures.map((m) => `${m.text} ${m.chart ? m.chart.fmt(m.chart.est) : ""}`)].join(" ");
@@ -48,9 +48,33 @@ describe("every player can be read for every claim", () => {
 });
 
 describe("bowling types", () => {
-  it("says which measure the support comes from", () => {
-    const c = { balls: 900, D: 40, styles: { Offbreak: { balls: 200, d: 3, exp: 8, out: t("myth", false, -0.5), sr: t("some", false, 0.2) } } };
-    expect(matchup("A", c, d.min, "Offbreak").why).toContain("slower scoring, not on getting out");
+  const row = (out: Test, sr: Test) => ({ balls: 200, d: 3, exp: 8, out, sr });
+  it("calls the claim on getting out and reports scoring beside it", () => {
+    const c = { balls: 900, D: 40, styles: { Offbreak: row(t("myth", false, -0.5), t("some", false, 0.2)) } };
+    const r = matchup("A", c, d.min, "Offbreak");
+    expect(r.v).toBe("myth");
+    expect(r.why).toContain("clearly slower");
+  });
+  it("treats left-arm spin as both kinds", () => {
+    const c = { balls: 900, D: 40, styles: { "LA orthodox": row(t("myth"), t("myth")), "LA wrist": row(t("strong", false, 1), t("myth")) } };
+    expect(matchup("A", c, d.min, "Left-arm spin").v).toBe("strong");
+  });
+  it("prints the same slowing figure in the sentence and on the chart", () => {
+    const c = { balls: 900, D: 40, styles: { Offbreak: row(t("myth"), t("some", false, 0.1392)) } };
+    const m = matchup("A", c, d.min, "Offbreak").measures[1];
+    expect(m.text).toContain("13% slower");
+    expect(m.chart!.fmt(m.chart!.est)).toBe("13%");
+  });
+});
+
+describe("a player who meets the bar has a result", () => {
+  it("never says not enough to someone with enough", () => {
+    for (const [id, c] of Object.entries(d.players)) {
+      if (c["5"] && c["5"].balls >= d.min.death) expect(c["5"].runs, id).toBeTruthy();
+      if (c["6"] && c["6"].behind >= d.min.chase && c["6"].ahead >= d.min.chase) expect(c["6"].sr, id).toBeTruthy();
+      if (c["1"] && c["1"].D >= d.min.d && c["1"].balls >= d.min.balls) expect(Object.keys(c["1"].styles).length, id).toBeGreaterThan(0);
+      if (c["3"] && c["3"].balls >= d.min.boundary_balls && c["3"].after >= d.min.boundary_pairs) expect(c["3"].rate, id).toBeTruthy();
+    }
   });
 });
 

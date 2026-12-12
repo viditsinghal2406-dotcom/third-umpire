@@ -27,7 +27,7 @@ Search any player and pick a claim to see whether it holds for them. Only some c
 
 | Claim | Per player | How often it holds |
 |---|---|---|
-| Bowling type (left-arm spin and the rest) | Batters | 15 of 850 batter-and-type pairs on scoring, none on getting out |
+| Bowling type (left-arm spin and the rest) | Batters | None of 850 batter-and-type pairs on getting out, which is what decides the call. Scoring is shown beside it: 15 pairs clearly slower |
 | Boundary after boundary | Batters | 0 of 182 |
 | Death overs | Bowlers | 6 of 117 |
 | Freezing in a chase | Batters | 0 of 137 |

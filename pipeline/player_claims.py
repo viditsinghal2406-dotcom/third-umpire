@@ -192,7 +192,7 @@ def build(b):
             "min": {"d": H1.MIN_D, "balls": H1.MIN_BALLS, "style_balls": H1.MIN_STYLE_BALLS, "nineties": MIN_90S,
                     "boundary_balls": H3.MIN_BALLS, "boundary_pairs": BOUNDARY_MIN_PAIRS,
                     "death": MIN_DEATH_BALLS, "chase": H6.MIN_EACH},
-            "tested": tested_counts(players)}
+            "tested": tested_counts(players), "styles": C.GROUPS}
 
 
 def tested_counts(players):

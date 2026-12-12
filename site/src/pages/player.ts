@@ -1,9 +1,8 @@
 import { load, type Meta } from "../data";
-import { boundary, chase, death, dots, findPlayer, matchup, nineties, searchList, type PlayerClaims, type Reading, type SearchPlayer } from "../claims";
+import { boundary, chase, death, dots, findPlayer, bowlingTypes, LEFT_ARM, matchup, matchupClaim, nineties, searchList, type PlayerClaims, type Reading, type SearchPlayer } from "../claims";
 import { decision, el, esc, intervals, select, tag } from "../ui";
 import { CLAIMS } from "./cases";
 
-const DEFAULT_STYLE = "LA orthodox";
 let listPromise: Promise<SearchPlayer[]> | undefined;
 
 function players(meta: Meta): Promise<SearchPlayer[]> {
@@ -54,7 +53,6 @@ export function searchBox(meta: Meta, idSuffix: string): HTMLElement {
 
 export async function playerPage(meta: Meta, id: string | undefined, claimArg: string | undefined): Promise<HTMLElement> {
   const d = await load<PlayerClaims>("player_claims.json");
-  const league = await load<any>("h1_matchups.json");
   const who = id ? d.players[id] : undefined;
   const root = el(`<div class="player"><p class="fileno">Player check</p><h1></h1><div class="slot"></div></div>`);
   const title = root.querySelector("h1")!, slot = root.querySelector(".slot")!;
@@ -72,7 +70,9 @@ export async function playerPage(meta: Meta, id: string | undefined, claimArg: s
   const [short, full] = d.names[id];
   const name = full ?? short;
   title.textContent = name;
-  let style = DEFAULT_STYLE;
+  let style = LEFT_ARM;
+  const claimText = (n: number) => (n === 1 ? matchupClaim(style) : CLAIMS[n - 1]);
+  root.querySelector(".fileno")!.textContent = short === name ? "Player check" : `Player check \u00b7 ${short}`;
   let current = Math.min(8, Math.max(1, Number(claimArg) || 1));
 
   const read = (n: number): Reading | null => {
@@ -86,19 +86,23 @@ export async function playerPage(meta: Meta, id: string | undefined, claimArg: s
   };
 
   const context = (n: number) => {
-    const keys: Record<number, string> = { 1: "1_sr", 3: "3_rate", 5: "5_runs", 6: "6_sr" };
+    const count = (x: number) => x.toLocaleString("en-US");
+    if (n === 1) {
+      const out = d.tested["1_out"], sr = d.tested["1_sr"];
+      return `<p class="fine">For comparison, across all batters and all seven bowling types (${count(out[0])} pairs): ${out[1]} show the weakness on getting out. On scoring, ${sr[1]} are clearly slower and ${sr[2]} clearly quicker.</p>`;
+    }
+    const keys: Record<number, string> = { 3: "3_rate", 5: "5_runs", 6: "6_sr" };
     const t = d.tested[keys[n]];
     if (!t) return "";
-    const unit = n === 1 ? "batter-and-bowling-type pairs tested on scoring" : n === 5 ? "bowlers tested" : "batters tested";
-    return `<p class="fine">For comparison: of ${t[0].toLocaleString("en-US")} ${unit}, ${t[1]} back the claim and ${t[2]} go clearly the other way.</p>`;
+    return `<p class="fine">For comparison: of ${count(t[0])} ${n === 5 ? "bowlers" : "batters"} tested, ${t[1]} back the claim and ${t[2]} go clearly the other way.</p>`;
   };
 
   const list = el(`<ol class="claims" aria-label="Claims"></ol>`);
   const detail = el(`<div class="detail" aria-live="polite"></div>`);
 
   const drawList = () => {
-    list.innerHTML = CLAIMS.map((c, i) => {
-      const r = read(i + 1);
+    list.innerHTML = CLAIMS.map((_, i) => {
+      const r = read(i + 1), c = claimText(i + 1);
       return `<li><button type="button" data-n="${i + 1}" aria-pressed="${current === i + 1}"><span>${c}</span>${r ? tag(r.v) : `<span class="tag">Not about one player</span>`}</button></li>`;
     }).join("");
   };
@@ -112,11 +116,10 @@ export async function playerPage(meta: Meta, id: string | undefined, claimArg: s
       return;
     }
     if (current === 1) {
-      const styles: string[] = league.groups;
       detail.append(el(`<div class="pick"></div>`));
-      detail.firstElementChild!.append(select("Type of bowling", styles.map((s) => [s, s]), style, (v) => { style = v; drawList(); drawDetail(); }));
+      detail.firstElementChild!.append(select("Type of bowling", bowlingTypes(d.styles).map((s) => [s, s]), style, (v) => { style = v; drawList(); drawDetail(); }));
     }
-    detail.append(decision(r.v, CLAIMS[current - 1], esc(r.why)));
+    detail.append(decision(r.v, claimText(current), esc(r.why)));
     for (const m of r.measures) {
       detail.append(el(`<section class="measure"><h3>${m.title} ${m.v === "not_enough" ? "" : tag(m.v)}</h3><p>${esc(m.text)}</p>
         ${m.chart ? intervals([{ label: short, est: m.chart.est, lo: m.chart.lo, hi: m.chart.hi }], { zero: 0, fmt: m.chart.fmt, axis: m.chart.axis }) : ""}</section>`));

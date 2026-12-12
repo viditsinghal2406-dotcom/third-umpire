@@ -7,6 +7,7 @@ export interface PlayerClaims {
   names: Record<string, [string, string | null]>;
   min: Record<string, number>;
   tested: Record<string, [number, number, number]>;
+  styles: string[];
 }
 
 /** One call from several measures of the same claim: the strongest support wins; "myth" needs no open measure. */
@@ -39,6 +40,8 @@ const slowerBy = (est: number) => {
   const change = Math.round(100 * Math.expm1(-est));
   return change === 0 ? "level" : `${Math.abs(change)}% ${change < 0 ? "slower" : "quicker"}`;
 };
+// label for a slowing estimate, on the same footing as the sentence beside it
+const slowerPct = (x: number) => `${Math.round(-100 * Math.expm1(-x))}%`;
 const per = (w: number, n: number) => (n ? `${num((100 * w) / n)}%` : "none");
 
 export interface Measure { title: string; v: Label; text: string; chart?: { est: number; lo: number; hi: number; axis: string; fmt: (x: number) => string } }
@@ -60,29 +63,52 @@ const reading = (name: string, measures: Measure[], tests: (Test | undefined)[])
   return { v, why: summary(v, opp, name), measures };
 };
 
-export function matchup(name: string, c: any, min: PlayerClaims["min"], style: string): Reading {
-  const row = c?.styles?.[style];
-  if (!row) {
+// "Left-arm spin" covers both kinds; every other type is one group
+export const LEFT_ARM = "Left-arm spin";
+const GROUPS: Record<string, string[]> = { [LEFT_ARM]: ["LA orthodox", "LA wrist"] };
+const SPOKEN: Record<string, string> = {
+  [LEFT_ARM]: "left-arm spin", "RA pace": "right-arm pace", "RA medium": "right-arm medium pace",
+  "LA pace": "left-arm pace", Offbreak: "off spin", Legbreak: "leg spin",
+};
+const KIND: Record<string, string> = { "LA orthodox": "left-arm orthodox", "LA wrist": "left-arm wrist spin" };
+
+export const bowlingTypes = (styles: string[]) => [LEFT_ARM, ...styles.filter((s) => !GROUPS[LEFT_ARM].includes(s))];
+export const matchupClaim = (type: string) => `\u201cHe can\u2019t play ${SPOKEN[type] ?? type}.\u201d`;
+
+/** The call follows the case file: it is about getting out. Scoring is reported next to it, not mixed in. */
+export function matchup(name: string, c: any, min: PlayerClaims["min"], type: string): Reading {
+  const kinds = GROUPS[type] ?? [type];
+  const rows = kinds.map((k) => [k, c?.styles?.[k]] as const).filter(([, r]) => r);
+  const spoken = SPOKEN[type] ?? type;
+  if (!rows.length) {
     if (!c || c.D < min.d || c.balls < min.balls)
       return untested(`Testing this needs ${min.d} dismissals and ${min.balls} balls against bowlers of known style. ${name} has ${c?.D ?? 0} and ${c?.balls ?? 0}.`);
-    return untested(`${name} has not faced ${style} bowling in this data.`);
+    return untested(`${name} has not faced ${spoken} in this data.`);
   }
-  if (!row.out) return untested(`${name} has faced ${row.balls} balls of ${style}. It takes ${min.style_balls} to say anything.`);
-  const measures: Measure[] = [{
-    title: "Getting out", v: row.out.v,
-    text: `Out ${row.d} times in ${row.balls} balls of ${style}. An average batter in the same situations would be out about ${num(row.exp)} times.`,
-    chart: { est: row.out.est, lo: row.out.lo, hi: row.out.hi, fmt: times, axis: "odds of being out to it, against expected" },
-  }];
-  if (row.sr) measures.push({
-    title: "Scoring", v: row.sr.v,
-    text: `Scoring against ${style} is ${slowerBy(row.sr.est)} than this batter's own level against other bowling.`,
-    chart: { est: row.sr.est, lo: row.sr.lo, hi: row.sr.hi, fmt: (x) => `${Math.round(100 * Math.expm1(x))}%`, axis: "further right: slower against this type" },
-  });
-  const r = reading(name, measures, [row.out, row.sr]);
-  // "can't play it" can be true of the scoring and not of the wickets, so say which
-  const holds = (t?: Test) => t?.v === "strong" || t?.v === "some";
-  if (holds(row.sr) && !holds(row.out)) r.why += " That rests on slower scoring, not on getting out more often.";
-  if (holds(row.out) && !holds(row.sr)) r.why += " That rests on getting out more often, not on slower scoring.";
+  const tested = rows.filter(([, r]) => r.out);
+  if (!tested.length)
+    return untested(`${name} has faced ${rows.map(([k, r]) => `${r.balls} balls of ${KIND[k] ?? spoken}`).join(" and ")}. It takes ${min.style_balls} against one kind to say anything.`);
+  const measures: Measure[] = [];
+  for (const [k, row] of tested) {
+    const kind = KIND[k] ?? spoken;
+    const label = GROUPS[type] ? `, ${kind}` : "";
+    measures.push({
+      title: `Getting out${label}`, v: row.out.v,
+      text: `Out ${row.d} times in ${row.balls} balls of ${kind}. An average batter in the same situations would be out about ${num(row.exp)} times.`,
+      chart: { est: row.out.est, lo: row.out.lo, hi: row.out.hi, fmt: times, axis: "odds of being out to it, against expected" },
+    });
+    if (row.sr) measures.push({
+      title: `Scoring${label}`, v: row.sr.v,
+      text: `Scoring against ${kind} is ${slowerBy(row.sr.est)} than this batter's own level against other bowling.`,
+      chart: { est: row.sr.est, lo: row.sr.lo, hi: row.sr.hi, fmt: slowerPct, axis: "percent slower against this type" },
+    });
+  }
+  const r = reading(name, measures, tested.map(([, row]) => row.out));
+  r.why = `On getting out, which is what the case file judges: ${r.why}`;
+  const slower = tested.some(([, row]) => row.sr?.v === "strong" || row.sr?.v === "some");
+  const quicker = tested.some(([, row]) => row.sr?.opp);
+  if (slower) r.why += ` Scoring is a separate question, and there ${name} is clearly slower against it.`;
+  else if (quicker) r.why += ` Scoring is a separate question, and there ${name} is clearly quicker against it.`;
   return r;
 }
 
@@ -135,6 +161,6 @@ export function chase(name: string, c: any, min: PlayerClaims["min"]): Reading {
   return reading(name, [{
     title: "When the required rate climbs", v: r.v,
     text: `When a chase slips, ${name} scores ${slowerBy(r.est)} than others do in the same spot, measured against how the same batter goes when the chase is on course.`,
-    chart: { est: r.est, lo: r.lo, hi: r.hi, fmt: (x) => `${Math.round(100 * Math.expm1(x))}%`, axis: "further right: slows down more under pressure" },
+    chart: { est: r.est, lo: r.lo, hi: r.hi, fmt: slowerPct, axis: "percent slower than others under pressure" },
   }], [r]);
 }
