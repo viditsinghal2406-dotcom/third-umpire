@@ -72,11 +72,16 @@ def finish_dismissals(g):
     sig = stats.benjamini_hochberg(g.pval.values, Q)
     level = stats.fcr_level(len(g), int(sig.sum()), Q)
     g["sig"] = sig
-    lo_t, hi_t = [], []
-    for d, D in zip(g.d, g.D):
-        a = (1 - level) / 2
-        lo_t.append(0.0 if d == 0 else sps.beta.ppf(a, d, D - d + 1))
-        hi_t.append(1.0 if d == D else sps.beta.ppf(1 - a, d + 1, D - d))
+    def cp(level_):
+        a = (1 - level_) / 2
+        lo = [0.0 if d == 0 else sps.beta.ppf(a, d, D - d + 1) for d, D in zip(g.d, g.D)]
+        hi = [1.0 if d == D else sps.beta.ppf(1 - a, d + 1, D - d) for d, D in zip(g.d, g.D)]
+        return np.array(lo), np.array(hi)
+
+    lo_t, hi_t = cp(level)
+    lo90, hi90 = cp(0.90)
+    g["lor_lo90"] = np.clip(odds_ratio(lo90, g.p), -6, 6)
+    g["lor_hi90"] = np.clip(odds_ratio(hi90, g.p), -6, 6)
     g["lor"] = np.clip(odds_ratio(g.d / g.D, g.p), -6, 6)
     g["lor_lo"] = np.clip(odds_ratio(np.array(lo_t), g.p), -6, 6)
     g["lor_hi"] = np.clip(odds_ratio(np.array(hi_t), g.p), -6, 6)
@@ -118,14 +123,18 @@ def scoring_table(f, own, keep):
         out["y"] = np.log(out.Rg / out.Eg) - np.log(out.Rr / out.Er)
         rg, rr = out.Rg / out.Eg, out.Rr / out.Er
         out["v"] = out.ug / rg ** 2 + out.ur / rr ** 2
+        k = inn.assign(kg=inn.ng > 0, kr=inn.nb > inn.ng).groupby("batter_id")[["kg", "kr"]].sum()
+        out["dof"] = (k.min(axis=1) - 1).clip(lower=1)  # innings, not balls, are the independent units
         out["style_group"] = s
         out = out.reset_index().rename(columns={"ng": "balls"})
-        rows.append(out[["batter_id", "style_group", "balls", "y", "v"]])
+        rows.append(out[["batter_id", "style_group", "balls", "y", "v", "dof"]])
     t = pd.concat(rows, ignore_index=True)
-    t["pval"] = 2 * sps.norm.sf(np.abs(t.y) / np.sqrt(t.v))
+    t["pval"] = 2 * sps.t.sf(np.abs(t.y) / np.sqrt(t.v), t.dof)
     sig = stats.benjamini_hochberg(t.pval.values, Q)
     level = stats.fcr_level(len(t), int(sig.sum()), Q)
-    z = sps.norm.ppf(0.5 + level / 2)
+    z = sps.t.ppf(0.5 + level / 2, t.dof)
+    z90 = sps.t.ppf(0.95, t.dof)
+    t["lo90"], t["hi90"] = t.y - z90 * np.sqrt(t.v), t.y + z90 * np.sqrt(t.v)
     t["sig"], t["lo"], t["hi"] = sig, t.y - z * np.sqrt(t.v), t.y + z * np.sqrt(t.v)
     t["shrunk"] = 0.0
     for s, grp in t.groupby("style_group"):
@@ -148,10 +157,10 @@ def run(b, names):
                                               "unknown_share": round(float(unknown_share.get(r.batter_id, 0)), 3),
                                               "styles": {}})
         row = {"balls": int(r.balls), "d": int(r.d), "exp": round(r.E, 2), "or": r.lor, "lo": r.lor_lo, "hi": r.lor_hi,
-               "shrunk": r.lor_shrunk, "p": r.pval, "v": r.verdict}
+               "lo90": r.lor_lo90, "hi90": r.lor_hi90, "shrunk": r.lor_shrunk, "p": r.pval, "v": r.verdict}
         if (r.batter_id, r.style_group) in sc.index:
             s = sc.loc[(r.batter_id, r.style_group)]
-            row.update({"sr": s.y, "sr_lo": s.lo, "sr_hi": s.hi, "sr_shrunk": s.shrunk, "sr_v": s.verdict})
+            row.update({"sr": s.y, "sr_lo": s.lo, "sr_hi": s.hi, "sr_lo90": s.lo90, "sr_hi90": s.hi90, "sr_shrunk": s.shrunk, "sr_v": s.verdict})
         e["styles"][r.style_group] = row
     summary = {k: int(v) for k, v in g.verdict.value_counts().items()}
     summary_sr = {k: int(v) for k, v in t.verdict.value_counts().items()}

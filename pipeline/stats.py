@@ -87,15 +87,14 @@ def permutation_pvalue(statistic, observed, shuffled_stats):
 
 
 def shuffle_within(values, groups, rng):
-    """Shuffle `values` inside each group label. Returns a new array."""
+    """Shuffle `values` inside each group label, all groups at once. Returns a new array."""
     values = np.asarray(values)
-    out = values.copy()
-    order = np.argsort(groups, kind="stable")
-    g = np.asarray(groups)[order]
-    bounds = np.flatnonzero(np.r_[True, g[1:] != g[:-1], True])
-    for a, b in zip(bounds[:-1], bounds[1:]):
-        idx = order[a:b]
-        out[idx] = values[rng.permutation(idx)]
+    groups = np.asarray(groups)
+    codes = np.unique(groups, return_inverse=True)[1]
+    base = np.argsort(codes, kind="stable")
+    mixed = np.argsort(codes + rng.random(len(codes)) * 0.999999, kind="stable")
+    out = np.empty_like(values)
+    out[base] = values[mixed]
     return out
 
 
