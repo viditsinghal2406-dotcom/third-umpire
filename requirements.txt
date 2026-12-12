@@ -1,7 +1,7 @@
-numpy
-pandas
-pyarrow
-scipy
-statsmodels
+numpy>=1.26,<2
+pandas>=2.1,<3
+pyarrow>=14
+scipy>=1.11
+statsmodels>=0.14
 pytest
 requests
