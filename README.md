@@ -26,8 +26,8 @@ On IPL matches from 2008 to 31 May 2026. The site shows the other formats' verdi
 The site has a format switch: IPL, T20 internationals, ODIs and Tests. Each is analysed entirely on its own, with its own league averages and its own corrections for checking many players. A player's record in one says nothing here about another. The player page puts all four side by side, with no combined verdict.
 
 - **Men's cricket only.**
-- **ODIs and T20 internationals** count matches between full member nations only. Sides further apart in strength would make records hard to compare. Rain-shortened matches are left out.
-- **No Afghanistan.** Cricsheet does not publish matches involving the Afghanistan men's team or the Afghanistan Premier League, so eleven of the twelve full members appear, and Afghan players show a record only from the IPL or other countries' competitions.
+- **ODIs and T20 internationals** count matches between today's full member nations only. Sides further apart in strength would make records hard to compare. Rain-shortened matches are left out.
+- **No Afghanistan.** Cricsheet [does not publish](https://cricsheet.org/withheld-matches) matches involving the Afghanistan men's team or the Afghanistan Premier League, so eleven of the twelve full members appear, and Afghan players show a record only from the IPL or other countries' competitions.
 - **Tests** have no over limit, so the death-over, chasing, ground and Impact Player claims do not apply.
 - **What changes by format:** phases, what counts as a long run of dot balls (6 in T20, 10 in ODIs, 18 in Tests; each follows fewer than 1 ball in 100), balls-faced bands, how far behind a chase is (a ratio in ODIs, from the eleventh over), and the smallest boundary effect worth caring about.
 - **Outside the IPL**, bowling-type expectations also allow for Asian or other conditions and for early or late in a match, and a test needs three expected dismissals, not sixty balls.

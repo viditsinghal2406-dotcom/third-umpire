@@ -21,7 +21,7 @@ export function caseMeaning(n: number, d: any, v: Label): string {
   return verdictMeans(v, opposite);
 }
 
-export const COVERAGE = "The international matches are not complete: there is nothing from before the early 2000s, Afghanistan\u2019s matches are left out by the data source, and ODIs and T20 internationals count only full-member matches that were not cut short by rain.";
+export const COVERAGE = "The international matches are not complete: there is nothing from before the early 2000s, Afghanistan\u2019s matches are left out by the data source, and ODIs and T20 internationals count only matches between today\u2019s full member nations that were not cut short by rain.";
 
 /** Sets what the column says about what is on screen right now. Pages call this whenever it changes. */
 export function say(root: HTMLElement, html: string) {
