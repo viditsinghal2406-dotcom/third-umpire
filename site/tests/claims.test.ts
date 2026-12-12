@@ -90,6 +90,10 @@ describe("search", () => {
 });
 
 describe("guards", () => {
+  it("says a claim does not apply to someone who never bowled or batted", () => {
+    expect(death("A", undefined, d.min).na).toBe("Has not bowled");
+    expect(chase("A", undefined, d.min).na).toBe("Has not batted");
+  });
   it("does not write off left-arm spin on one kind alone", () => {
     const c = { balls: 900, D: 40, styles: { "LA orthodox": { balls: 200, d: 3, exp: 8, out: t("myth") }, "LA wrist": { balls: 30, d: 0, exp: 1 } } };
     const r = matchup("A", c, d.min, "Left-arm spin");

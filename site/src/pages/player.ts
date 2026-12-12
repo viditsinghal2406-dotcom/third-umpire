@@ -115,7 +115,7 @@ export async function playerPage(meta: Meta, id: string | undefined, claimArg: s
   const drawList = () => {
     list.innerHTML = CLAIMS.map((_, i) => {
       const r = read(i + 1), c = claimText(i + 1);
-      return `<li><button type="button" data-n="${i + 1}" aria-pressed="${current === i + 1}"><span>${c}</span>${r ? tag(r.v) : `<span class="tag">Not about one player</span>`}</button></li>`;
+      return `<li><button type="button" data-n="${i + 1}" aria-pressed="${current === i + 1}"><span>${c}</span>${r && !r.na ? tag(r.v) : `<span class="tag">${r?.na ?? "Not about one player"}</span>`}</button></li>`;
     }).join("");
   };
 
@@ -131,8 +131,8 @@ export async function playerPage(meta: Meta, id: string | undefined, claimArg: s
       detail.append(el(`<div class="pick"></div>`));
       detail.firstElementChild!.append(select("Type of bowling", bowlingTypes(d.styles).map((s) => [s, s]), style, (v) => { style = v; drawList(); drawDetail(); }));
     }
-    detail.append(decision(r.v, claimText(current), esc(r.why)));
-    if (r.v === "myth") detail.append(el(`<p class="fine">On a player page "looks like a myth" runs one way only: it covers both "about average" and "clearly the opposite".</p>`));
+    detail.append(r.na ? el(`<p class="why">${esc(r.why)}</p>`) : decision(r.v, claimText(current), esc(r.why)));
+    if (r.v === "myth" || r.measures.some((m) => m.v === "myth")) detail.append(el(`<p class="fine">On a player page "looks like a myth" runs one way only: it covers both "about average" and "clearly the opposite".</p>`));
     for (const m of r.measures) {
       detail.append(el(`<section class="measure"><h3>${m.title} ${m.v === "not_enough" ? "" : tag(m.v)}</h3><p>${esc(m.text)}</p>
         ${m.chart ? intervals([{ label: short, est: m.chart.est, lo: m.chart.lo, hi: m.chart.hi, mark: d.meaningful[m.chart.bar] }], { zero: 0, fmt: m.chart.fmt, axis: m.chart.axis }) + `<p class="fine">Red tick: the smallest effect worth caring about. The line is a wide range on purpose, set for checking every player at once.</p>` : ""}</section>`));

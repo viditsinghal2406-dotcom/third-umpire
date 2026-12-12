@@ -46,9 +46,12 @@ const slowerBy = (est: number) => {
 const slowerPct = (x: number) => `${Math.round(-100 * Math.expm1(-x))}%`;
 
 export interface Measure { title: string; v: Label; text: string; chart?: { est: number; lo: number; hi: number; axis: string; fmt: (x: number) => string; bar: string } }
-export interface Reading { v: Label; why: string; measures: Measure[] }
+export interface Reading { v: Label; why: string; measures: Measure[]; na?: string }
 
 const untested = (why: string, measures: Measure[] = []): Reading => ({ v: "not_enough", why, measures });
+// someone who never batted (or bowled) is not a small sample: the claim is simply not about them
+const absent = (name: string, verb: "batted" | "bowled"): Reading =>
+  ({ ...untested(`${name} has not ${verb} in this data, so this claim does not apply.`), na: `Has not ${verb}` });
 
 function summary(v: Label, opp: boolean, name: string): string {
   if (v === "strong") return `For ${name} the data back the claim, by a margin that matters.`;
@@ -78,12 +81,13 @@ export const matchupClaim = (type: string) => `\u201cHe can\u2019t play ${SPOKEN
 
 /** The call follows the case file: it is about getting out. Scoring is reported next to it, not mixed in. */
 export function matchup(name: string, c: any, min: PlayerClaims["min"], type: string): Reading {
+  if (!c) return absent(name, "batted");
   const kinds = GROUPS[type] ?? [type];
   const rows = kinds.map((k) => [k, c?.styles?.[k]] as const).filter(([, r]) => r);
   const spoken = SPOKEN[type] ?? type;
   if (!rows.length) {
-    if (!c || c.D < min.d || c.balls < min.balls)
-      return untested(`Testing this needs ${min.d} dismissals and ${min.balls} balls against bowlers of known style. ${name} has ${c?.D ?? 0} and ${c?.balls ?? 0}.`);
+    if (c.D < min.d || c.balls < min.balls)
+      return untested(`Testing this needs ${min.d} dismissals and ${min.balls} balls against bowlers of known style. ${name} has ${c.D} and ${c.balls}.`);
     return untested(`${name} has not faced ${spoken} in this data.`);
   }
   const tested = rows.filter(([, r]) => r.out);
@@ -106,7 +110,7 @@ export function matchup(name: string, c: any, min: PlayerClaims["min"], type: st
   }
   const r = reading(name, measures, tested.map(([, row]) => row.out));
   const thin = rows.filter(([, row]) => !row.out);
-  if (thin.length && r.v === "myth") r.v = "cant_tell", r.why = summary("cant_tell", false, name);
+  if (thin.some(([, row]) => row.balls >= 20) && r.v === "myth") r.v = "cant_tell", r.why = summary("cant_tell", false, name);
   r.why = `On getting out, which is what the case file judges: ${r.why}`;
   for (const [k, row] of thin) r.why += ` This rests on one kind only: ${row.balls} balls of ${KIND[k]} are too few to judge.`;
   const slower = tested.some(([, row]) => row.sr?.v === "strong" || row.sr?.v === "some");
@@ -117,7 +121,8 @@ export function matchup(name: string, c: any, min: PlayerClaims["min"], type: st
 }
 
 export function nineties(name: string, c: any, min: PlayerClaims["min"]): Reading {
-  const r: number[] | undefined = c?.in90;
+  if (!c) return absent(name, "batted");
+  const r: number[] | undefined = c.in90;
   return untested(
     `${name} has faced ${r?.[0] ?? 0} balls in the nineties. A fair test needs at least ${min.nineties}, and no batter in this data has that many, so there is no call.`,
     r ? [{ title: "Record from 90 to 99", v: "not_enough", text: `${r[2]} runs off ${r[0]} balls, out ${r[1]} ${r[1] === 1 ? "time" : "times"}. Not adjusted for when those balls came, and too few to compare with anything.` }] : [],
@@ -125,7 +130,8 @@ export function nineties(name: string, c: any, min: PlayerClaims["min"]): Readin
 }
 
 export function boundary(name: string, c: any, min: PlayerClaims["min"]): Reading {
-  const r: Test | null = c?.rate;
+  if (!c) return absent(name, "batted");
+  const r: Test | null = c.rate;
   if (!r) return untested(`Testing this needs ${min.boundary_balls} balls and ${min.boundary_pairs} balls straight after a boundary. ${name} has ${c?.balls ?? 0} and ${c?.after ?? 0}.`);
   const pts = (x: number) => `${x > 0 ? "+" : ""}${num(100 * x)}`;
   return reading(name, [{
@@ -147,8 +153,9 @@ export function dots(name: string, c: any): Reading {
 }
 
 export function death(name: string, c: any, min: PlayerClaims["min"]): Reading {
-  const r: Test | null = c?.runs;
-  if (!r) return untested(c ? `${name} has bowled ${c.balls} balls in overs 16 to 20. It takes ${min.death} to say anything.` : `This is a claim about bowlers, and ${name} has not bowled in this data.`);
+  if (!c) return absent(name, "bowled");
+  const r: Test | null = c.runs;
+  if (!r) return untested(`${name} has bowled ${c.balls} balls in overs 16 to 20. It takes ${min.death} to say anything.`);
   return reading(name, [{
     title: "Overs 16 to 20", v: r.v,
     text: `Economy ${num(r.econ, 2)} over ${r.overs} death overs, which is ${num(Math.abs(r.est), 2)} runs an over ${r.est >= 0 ? "better" : "worse"} than expected for those grounds and seasons.`,
@@ -157,8 +164,9 @@ export function death(name: string, c: any, min: PlayerClaims["min"]): Reading {
 }
 
 export function chase(name: string, c: any, min: PlayerClaims["min"]): Reading {
-  const r: Test | null = c?.sr;
-  if (!r) return untested(c ? `Testing this needs ${min.chase} balls with the chase slipping and ${min.chase} with it on course. ${name} has ${c.behind} and ${c.ahead}.` : `This is a claim about batters, and ${name} has not batted in this data.`);
+  if (!c) return absent(name, "batted");
+  const r: Test | null = c.sr;
+  if (!r) return untested(`Testing this needs ${min.chase} balls with the chase slipping and ${min.chase} with it on course. ${name} has ${c.behind} and ${c.ahead}.`);
   return reading(name, [{
     title: "When the required rate climbs", v: r.v,
     text: `When a chase slips, ${name} scores ${slowerBy(r.est)} than others do in the same spot, measured against how the same batter goes when the chase is on course.`,
