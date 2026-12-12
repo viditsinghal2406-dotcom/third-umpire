@@ -3,7 +3,8 @@ import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 
 const base = process.argv[2] ?? "http://localhost:4199/";
-const routes = ["", "explorer", "h2h", "case/1", "case/2", "case/3", "case/4", "case/5", "case/6", "case/7", "case/8", "fooled"];
+const routes = ["", "explorer", "h2h", "case/1", "case/2", "case/3", "case/4", "case/5", "case/6", "case/7", "case/8", "fooled",
+  "player", "player/ba607b88", "player/462411b3/5", "player/9d430b40/6", "player/03a83c50/3", "player/nope"];
 mkdirSync("screenshots", { recursive: true });
 const browser = await chromium.launch();
 let bad = 0;

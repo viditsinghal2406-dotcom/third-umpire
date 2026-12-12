@@ -7,7 +7,7 @@ const get = (n: number) => load<any>(`${FILES[n - 1]}.json`);
 const times = (lor: number) => `${Math.exp(lor).toFixed(2)}×`;
 const signed = (x: number, d = 1) => `${x > 0 ? "+" : ""}${x.toFixed(d)}`;
 const change = (logRatio: number) => `${signed(100 * Math.expm1(logRatio), 0)}%`;
-const CLAIMS = [
+export const CLAIMS = [
   "“He can’t play left-arm spin.”",
   "“Batters choke in the nineties.”",
   "“One boundary brings another.”",

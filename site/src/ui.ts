@@ -123,6 +123,7 @@ export function picker<T extends { name: string }>(label: string, items: T[], in
   input.addEventListener("focus", () => input.select());
   input.addEventListener("change", () => {
     const q = input.value.trim().toLowerCase();
+    if (!q) return;
     const hit = items.find((i) => i.name.toLowerCase() === q) ?? items.find((i) => i.name.toLowerCase().includes(q));
     if (hit) { input.value = hit.name; onPick(hit); }
   });

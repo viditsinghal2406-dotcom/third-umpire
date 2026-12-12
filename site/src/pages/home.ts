@@ -1,14 +1,18 @@
 import type { Meta } from "../data";
 import { commas, el, tag } from "../ui";
 import { summaries } from "./cases";
+import { searchBox } from "./player";
 
 export async function home(meta: Meta): Promise<HTMLElement> {
   const cases = await summaries();
-  return el(`<div class="home">
+  const page = el(`<div class="home">
     <h1>Eight things people say about cricket</h1>
     <p class="lede">I kept hearing these on commentary and from friends, stated as fact. So I went through
     ${commas(meta.balls)} IPL deliveries to check them. For several of them there are not enough balls to
     decide either way, and those are marked that way.</p>
+    <h2>Check a player</h2>
+    <p>Search anyone who has played in the IPL and see which claims hold for them.</p>
+    <div class="find"></div>
     <table class="book">
       <thead><tr><th>No.</th><th>The claim</th><th>Decision</th></tr></thead>
       <tbody>${cases.map((c, i) => `<tr>
@@ -27,4 +31,6 @@ export async function home(meta: Meta): Promise<HTMLElement> {
     <p>Want to check a player yourself? Open the <a href="#/explorer">explorer</a>. Want to know how a stat like
     this fools people? Start with <a href="#/fooled">not fooling yourself</a>.</p>
   </div>`);
+  page.querySelector(".find")!.append(searchBox(meta, "home"));
+  return page;
 }

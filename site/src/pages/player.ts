@@ -1,0 +1,143 @@
+import { load, type Meta } from "../data";
+import { boundary, chase, death, dots, findPlayer, matchup, nineties, searchList, type PlayerClaims, type Reading, type SearchPlayer } from "../claims";
+import { decision, el, esc, intervals, select, tag } from "../ui";
+import { CLAIMS } from "./cases";
+
+const DEFAULT_STYLE = "LA orthodox";
+let listPromise: Promise<SearchPlayer[]> | undefined;
+
+function players(meta: Meta): Promise<SearchPlayer[]> {
+  listPromise ??= load<PlayerClaims>("player_claims.json").then((d) =>
+    searchList(d, new Map(meta.players.map((p) => [p.id, (p.bat ?? 0) + (p.bowl ?? 0)]))));
+  listPromise.catch(() => (listPromise = undefined));
+  return listPromise;
+}
+
+/** A search form with suggestions. The full list is only fetched once someone starts to use it. */
+export function searchBox(meta: Meta, idSuffix: string): HTMLElement {
+  const node = el(`<form class="search" role="search">
+    <input type="search" list="players-${idSuffix}" placeholder="Search a player" aria-label="Search a player" autocomplete="off">
+    <datalist id="players-${idSuffix}"></datalist>
+    <button type="submit">Check</button>
+    <span class="miss" role="status"></span></form>`);
+  const input = node.querySelector("input")!, options = node.querySelector("datalist")!, miss = node.querySelector(".miss")!;
+  let list: SearchPlayer[] | undefined;
+  const fill = async () => {
+    if (list) return list;
+    list = await players(meta);
+    options.innerHTML = list.map((p) => `<option value="${esc(p.name)}">`).join("");
+    return list;
+  };
+  const go = async () => {
+    try {
+      const hit = findPlayer(await fill(), input.value);
+      miss.textContent = hit || !input.value.trim() ? "" : "No player by that name in the IPL data.";
+      if (!hit) return;
+      input.value = "";
+      input.blur();
+      location.hash = `#/player/${hit.id}`;
+    } catch (e) {
+      console.error(e);
+      miss.textContent = "The player list did not load.";
+    }
+  };
+  input.addEventListener("focus", () => void fill().catch(() => {}));
+  input.addEventListener("input", () => { miss.textContent = ""; });
+  // picking a suggestion fires an input event without a typed-character type
+  input.addEventListener("input", (e) => {
+    const type = (e as InputEvent).inputType;
+    if ((!type || type === "insertReplacementText") && list?.some((p) => p.name === input.value)) void go();
+  });
+  node.addEventListener("submit", (e) => { e.preventDefault(); void go(); });
+  return node;
+}
+
+export async function playerPage(meta: Meta, id: string | undefined, claimArg: string | undefined): Promise<HTMLElement> {
+  const d = await load<PlayerClaims>("player_claims.json");
+  const league = await load<any>("h1_matchups.json");
+  const who = id ? d.players[id] : undefined;
+  const root = el(`<div class="player"><p class="fileno">Player check</p><h1></h1><div class="slot"></div></div>`);
+  const title = root.querySelector("h1")!, slot = root.querySelector(".slot")!;
+  slot.append(searchBox(meta, "page"));
+
+  if (!id || !who) {
+    title.textContent = "Check a player";
+    slot.append(el(`<div><p class="lede">Search for anyone who has played in the IPL, then pick a claim to see whether it holds for them.</p>
+      ${id ? `<p>That link does not match a player in the data.</p>` : ""}
+      <p class="fine">Expect a lot of "can't tell" and "not enough balls". One player's record is small, and because you can look up
+      anybody, each test has to clear a bar set for checking all of them at once.</p></div>`));
+    return root;
+  }
+
+  const [short, full] = d.names[id];
+  const name = full ?? short;
+  title.textContent = name;
+  let style = DEFAULT_STYLE;
+  let current = Math.min(8, Math.max(1, Number(claimArg) || 1));
+
+  const read = (n: number): Reading | null => {
+    if (n === 1) return matchup(name, who["1"], d.min, style);
+    if (n === 2) return nineties(name, who["2"], d.min);
+    if (n === 3) return boundary(name, who["3"], d.min);
+    if (n === 4) return dots(name, who["4"]);
+    if (n === 5) return death(name, who["5"], d.min);
+    if (n === 6) return chase(name, who["6"], d.min);
+    return null;
+  };
+
+  const context = (n: number) => {
+    const keys: Record<number, string> = { 1: "1_sr", 3: "3_rate", 5: "5_runs", 6: "6_sr" };
+    const t = d.tested[keys[n]];
+    if (!t) return "";
+    const unit = n === 1 ? "batter-and-bowling-type pairs tested on scoring" : n === 5 ? "bowlers tested" : "batters tested";
+    return `<p class="fine">For comparison: of ${t[0].toLocaleString("en-US")} ${unit}, ${t[1]} back the claim and ${t[2]} go clearly the other way.</p>`;
+  };
+
+  const list = el(`<ol class="claims" aria-label="Claims"></ol>`);
+  const detail = el(`<div class="detail" aria-live="polite"></div>`);
+
+  const drawList = () => {
+    list.innerHTML = CLAIMS.map((c, i) => {
+      const r = read(i + 1);
+      return `<li><button type="button" data-n="${i + 1}" aria-pressed="${current === i + 1}"><span>${c}</span>${r ? tag(r.v) : `<span class="tag">Not about one player</span>`}</button></li>`;
+    }).join("");
+  };
+
+  const drawDetail = () => {
+    detail.replaceChildren();
+    const r = read(current);
+    if (!r) {
+      detail.append(el(`<div><h2>${CLAIMS[current - 1]}</h2><p>This one is about ${current === 7 ? "the whole league before and after a rule change" : "a ground, not a player"},
+        so there is nothing to check for ${esc(name)}. <a href="#/case/${current}">Read case file ${current}</a>.</p></div>`));
+      return;
+    }
+    if (current === 1) {
+      const styles: string[] = league.groups;
+      detail.append(el(`<div class="pick"></div>`));
+      detail.firstElementChild!.append(select("Type of bowling", styles.map((s) => [s, s]), style, (v) => { style = v; drawList(); drawDetail(); }));
+    }
+    detail.append(decision(r.v, CLAIMS[current - 1], esc(r.why)));
+    for (const m of r.measures) {
+      detail.append(el(`<section class="measure"><h3>${m.title} ${m.v === "not_enough" ? "" : tag(m.v)}</h3><p>${esc(m.text)}</p>
+        ${m.chart ? intervals([{ label: short, est: m.chart.est, lo: m.chart.lo, hi: m.chart.hi }], { zero: 0, fmt: m.chart.fmt, axis: m.chart.axis }) : ""}</section>`));
+    }
+    detail.insertAdjacentHTML("beforeend", `${context(current)}<p><a href="#/case/${current}">How this claim was tested</a></p>`);
+  };
+
+  list.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest("button");
+    if (!b) return;
+    current = Number(b.dataset.n);
+    // keep the address shareable without reloading the page
+    history.replaceState(null, "", `#/player/${id}/${current}`);
+    drawList();
+    drawDetail();
+    list.querySelector<HTMLButtonElement>(`[data-n="${current}"]`)?.focus({ preventScroll: true });
+    detail.scrollIntoView({ block: "start" });
+  });
+
+  drawList();
+  drawDetail();
+  slot.append(el(`<p>Pick a claim.</p>`), list, detail);
+  return root;
+}

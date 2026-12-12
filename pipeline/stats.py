@@ -80,6 +80,18 @@ def verdict(est, lo, hi, n, min_n, meaningful, significant):
     return "cant_tell"
 
 
+def claim_verdict(est, lo, hi, meaningful, significant):
+    """Verdict on a claim with a direction, for one player. Positive effects support the claim.
+
+    Unlike `verdict`, a clear difference in the other direction does not count as evidence for the claim.
+    """
+    if significant and lo > 0:
+        return "strong" if lo >= meaningful else "some"
+    if hi < meaningful:
+        return "myth"
+    return "cant_tell"
+
+
 def permutation_pvalue(statistic, observed, shuffled_stats):
     """Two-sided permutation p-value with the +1 correction."""
     s = np.abs(np.asarray(shuffled_stats))

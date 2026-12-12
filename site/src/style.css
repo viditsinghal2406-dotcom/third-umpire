@@ -105,6 +105,20 @@ figcaption { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .9rem; }
 .shown .ball { opacity: 1; transition: opacity .1s 1s; }
 .shown .call { opacity: 1; transition: opacity .15s 1.25s; }
 .why { font-size: 1.15rem; }
+.search { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.search input { flex: 1 1 14rem; min-width: 0; font: 400 .95rem var(--mono); color: var(--ink); background: #fbf8ef; border: 1px solid var(--pencil); border-radius: 2px; padding: .45rem .5rem; }
+.search .miss { flex-basis: 100%; font-size: .92rem; color: var(--out); }
+.search .miss:empty { display: none; }
+.masthead .search { flex-basis: 100%; max-width: 24rem; }
+/* these two pages carry their own search box */
+body[data-route="home"] .masthead .search, body[data-route="player"] .masthead .search { display: none; }
+.claims { list-style: none; padding: 0; margin: 1rem 0 2rem; border-top: 2px solid var(--ink); }
+.claims li { border-bottom: 1px solid var(--rule); }
+.claims button { display: flex; justify-content: space-between; align-items: center; gap: .75rem; width: 100%; border: 0; border-left: 4px solid transparent; border-radius: 0; background: none; padding: .6rem .5rem; text-align: left; font: 400 1.05rem var(--body); }
+.claims button[aria-pressed="true"] { border-left-color: var(--margin); background: var(--paper-2); }
+.claims .tag { flex: 0 0 auto; max-width: 45%; text-align: center; }
+.detail { scroll-margin-top: 1rem; }
+.measure { border-top: 1px solid var(--rule); }
 .pager { display: flex; justify-content: space-between; border-top: 3px double var(--ink); padding-top: 1rem; }
 @media (max-width: 560px) {
   .book thead { display: none; }

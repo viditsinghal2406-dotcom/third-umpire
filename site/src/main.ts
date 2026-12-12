@@ -12,13 +12,15 @@ import { explorer } from "./pages/explorer";
 import { h2h } from "./pages/h2h";
 import { casePage } from "./pages/cases";
 import { fooled } from "./pages/fooled";
+import { playerPage, searchBox } from "./pages/player";
 
 const page = document.getElementById("page")!;
 let turn = 0;
 
 async function route() {
   const mine = ++turn;
-  const [name, arg] = location.hash.replace(/^#\//, "").split("/");
+  const [name, arg, claim] = location.hash.replace(/^#\//, "").split("/");
+  document.body.dataset.route = name || "home";
   const view = document.createElement("div");
   view.innerHTML = `<p class="loading">Rolling the tape…</p>`;
   page.replaceChildren(view);
@@ -27,6 +29,7 @@ async function route() {
     document.getElementById("asof")!.textContent =
       `${meta.matches.toLocaleString("en-US")} IPL matches, up to ${meta.last_date}.`;
     const make = name === "explorer" ? explorer(meta) : name === "h2h" ? h2h(meta)
+      : name === "player" ? playerPage(meta, arg, claim)
       : name === "case" ? casePage(Number(arg)) : name === "fooled" ? fooled(meta) : home(meta);
     const node = await make;
     if (mine !== turn) return;
@@ -45,3 +48,6 @@ for (const a of document.querySelectorAll<HTMLAnchorElement>("nav a")) {
 }
 addEventListener("hashchange", route);
 route();
+
+load<Meta>("meta.json").then((meta) => document.querySelector(".masthead")!.append(searchBox(meta, "top")))
+  .catch((e) => console.error(e));

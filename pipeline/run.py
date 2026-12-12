@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-STEPS = ["download.py", "parse.py", "aggregate.py"] + [f"hypotheses/{p.name}" for p in sorted((HERE / "hypotheses").glob("h*.py"))]
+STEPS = ["download.py", "parse.py", "aggregate.py"] + [f"hypotheses/{p.name}" for p in sorted((HERE / "hypotheses").glob("h*.py"))] + ["player_claims.py"]
 
 if __name__ == "__main__":
     steps = list(STEPS)

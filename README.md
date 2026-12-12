@@ -21,6 +21,21 @@ On IPL matches from 2008 to 31 May 2026.
 | "Scores jumped after the Impact Player rule" | Some evidence | About 16 runs above the old linear trend; about 12 above a curved one, with a range that includes zero |
 | "You chase at that ground" | Can't tell | No ground of 13 clears the bar after correction |
 
+## Check a player
+
+Search any player and pick a claim to see whether it holds for them. Only some claims can be asked of one person.
+
+| Claim | Per player | How often it holds |
+|---|---|---|
+| Bowling type (left-arm spin and the rest) | Batters | 15 of 850 batter-and-type pairs on scoring, none on getting out |
+| Boundary after boundary | Batters | 0 of 182 |
+| Death overs | Bowlers | 6 of 117 |
+| Freezing in a chase | Batters | 0 of 137 |
+| Nineties, dot balls | Record only | Nobody has enough balls: the most faced in the nineties is 48, and 60 would be needed |
+| Impact Player, chasing at a ground | No | About the league or a ground, not a person |
+
+Because anyone can be looked up, each test is corrected across every player it was run on. A verdict for one player has a direction: a clear difference the opposite way does not count as support.
+
 ## Run it
 
 Python 3.11 and Node 22 or later.
@@ -70,6 +85,8 @@ Wides are not legal balls and are not faced by the batter. No-balls are not lega
 **Impact Player.** Season average scores up to 2022 are fitted with a trend, allowing for seasons played outside India, and projected forward. Straight, curved and flat versions are all shown.
 
 **Toss and venue.** Each ground's chase wins are compared with what the same seasons produced at other grounds. There is a second view using only matches where the chasing side lost the toss.
+
+**Per player.** Bowling type, death overs and chasing reuse the case-file results. The boundary test compares each batter's gap with the gap in their own shuffled order, two-sided around that shuffled average, with Benjamini-Hochberg across batters and a minimum of 300 balls and 20 balls straight after a boundary.
 
 **Many comparisons at once.** Pages that test many players or grounds apply Benjamini-Hochberg at a false discovery rate of 0.10, and widen intervals to match. The explorer checks one slice at a time and says so.
 
