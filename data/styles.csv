@@ -1,0 +1,577 @@
+bowler_id,name,balls,style,raw_text,source,source_url
+495d42a5,R Ashwin,4868,offbreak,[[Right-arm off-break]],wikipedia infobox,https://en.wikipedia.org/wiki/Ravichandran_Ashwin
+2e81a32d,B Kumar,4769,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Bhuvneshwar_Kumar
+9d430b40,SP Narine,4721,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Sunil_Narine
+fe93fd9d,RA Jadeja,4329,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Ravindra_Jadeja
+57ee1fde,YS Chahal,4167,legbreak,Right-arm [[leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Yuzvendra_Chahal
+98ae73b1,PP Chawla,3895,legbreak,Right-arm [[leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Piyush_Chawla
+462411b3,JJ Bumrah,3768,RA fast,Right-arm [[Fast bowling|fast]]{{efn|name=speed|Some sources list Bumrah as a fast-medium paced bowler.<ref name=ca>{{Cite web|title=Jasprit Bumrah|url=https://cricketarchive.com/Archive/Players/1196/1196767/1196767.html|access-date=17 January 2022|work=CricketArchive|archive-date=29 December 2021|archive-url=https://web.archive.org/web/20211229025800/https://cricketarchive.com/Archive/Players/1196/1196767/1196767.html|url-status=live}}</ref><ref name=ci>{{Cite web|url=https://www.espncricinfo.com/cricketers/jasprit-bumrah-625383|title=Jasprit Bumrah|publisher=ESPNcricinfo|access-date=13 July 2023|archive-date=1 August 2023|archive-url=https://web.archive.org/web/20230801135047/https://www.espncricinfo.com/cricketers/jasprit-bumrah-625383|url-status=live}}</ref>}},wikipedia infobox,https://en.wikipedia.org/wiki/Jasprit_Bumrah
+2e171977,AR Patel,3633,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Axar_Patel
+5f547c8b,Rashid Khan,3572,legbreak,[[Leg spin|Leg break]] googly,wikipedia infobox,https://en.wikipedia.org/wiki/Rashid_Khan
+8b5b6769,Harbhajan Singh,3496,offbreak,Right-arm [[off-spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Harbhajan_Singh
+6b19d823,A Mishra,3444,legbreak,Right-arm [[leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Amit_Mishra
+87e562a9,DJ Bravo,3296,RA fast-medium,Right-arm [[fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Dwayne_Bravo
+ce820073,Sandeep Sharma,3291,RA fast-medium,Right-arm fast medium,wikipedia infobox,https://en.wikipedia.org/wiki/Sandeep_Sharma
+cc1e8c68,UT Yadav,3184,RA fast,Right-arm [[fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Umesh_Yadav
+8cf9814c,Mohammed Shami,3026,RA fast,Right-arm [[fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Mohammed_Shami
+a12e1d51,SL Malinga,2974,RA fast,Right-arm [[fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Lasith_Malinga
+a818c1be,TA Boult,2888,LA fast-medium,Left-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Trent_Boult
+2f49c897,Mohammed Siraj,2834,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Mohammed_Siraj
+5b8c830e,KH Pandya,2779,LA orthodox,[[Slow left arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Krunal_Pandya
+f986ca1a,HV Patel,2654,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Harshal_Patel
+e938e1bc,P Kumar,2637,RA fast-medium,Right-arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Praveen_Kumar_(cricketer)
+5bb1a1c4,I Sharma,2546,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Ishant_Sharma
+759ac88f,MM Sharma,2471,RA fast-medium,Right arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Mohit_Sharma
+1e66c162,JD Unadkat,2418,LA medium,Left-arm [[Medium bowler|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Jaydev_Unadkat
+e62dd25d,K Rabada,2386,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Kagiso_Rabada
+1abb78f8,SN Thakur,2355,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Shardul_Thakur
+8d2c70ad,Kuldeep Yadav,2336,LA wrist,[[Left-arm wrist spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Kuldeep_Yadav
+8fd1a8f5,DW Steyn,2276,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Dale_Steyn
+91a4a398,Z Khan,2276,LA fast-medium,Left-arm fast-medium,wikipedia infobox,https://en.wikipedia.org/wiki/Zaheer_Khan
+5b7ab5a9,CV Varun,2187,legbreak,Right-arm [[leg break]] [[googly]],wikipedia infobox,https://en.wikipedia.org/wiki/Varun_Chakravarthy
+41eb4a4f,R Vinay Kumar,2179,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Vinay_Kumar
+23eeb873,DL Chahar,2171,RA medium,Right arm [[Fast bowling|medium]]<!--per source; if the source is wrong can you provide another please-->,wikipedia infobox,https://en.wikipedia.org/wiki/Deepak_Chahar
+244048f6,Arshdeep Singh,2167,LA fast-medium,Left-arm [[Fast Bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Arshdeep_Singh
+4329fbb5,SR Watson,2137,RA fast-medium,Right-arm [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Shane_Watson
+5fa06777,IK Pathan,2113,LA fast-medium,Left-arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Irfan_Pathan
+96fd40ae,A Nehra,1974,LA fast,Left arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Ashish_Nehra
+6c6591ab,PP Ojha,1945,LA orthodox,[[Slow left arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Pragyan_Ojha
+bbd41817,AD Russell,1885,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Andre_Russell
+ded9240e,PJ Cummins,1883,RA fast,Right-arm [[pace bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Pat_Cummins
+d2a989fc,DS Kulkarni,1876,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Dhawal_Kulkarni
+c3d1402f,RP Singh,1874,LA fast-medium,Left-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/R._P._Singh
+dbe50b21,HH Pandya,1865,RA fast-medium,Right-arm [[fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Hardik_Pandya
+df064e1a,Ravi Bishnoi,1857,legbreak,Right-arm [[legbreak]],wikipedia infobox,https://en.wikipedia.org/wiki/Ravi_Bishnoi
+eef2536f,Avesh Khan,1840,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Avesh_Khan
+85e0cf10,M Prasidh Krishna,1831,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Prasidh_Krishna
+c3d35165,JA Morkel,1807,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Albie_Morkel
+86dc8f2e,JH Kallis,1799,RA fast-medium,Right arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Jacques_Kallis
+fb66ce1f,CH Morris,1794,RA fast-medium,Right arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Chris_Morris_(cricketer)
+a2f46292,KK Ahmed,1741,LA fast-medium,Left-arm [[Fast bowling|fast medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Khaleel_Ahmed
+2ed569a0,RD Chahar,1728,legbreak,Right-arm [[Leg spin|leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Rahul_Chahar
+5bb5a915,M Morkel,1699,RA fast,Right-arm [[fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Morn%C3%A9_Morkel
+33a364a6,R Bhatia,1661,RA fast-medium,Right arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Rajat_Bhatia
+5574750c,JC Archer,1658,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Jofra_Archer
+ce794613,T Natarajan,1631,LA medium,Left-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/T._Natarajan
+119678fd,KV Sharma,1611,legbreak,Right arm [[leg break]] googly,wikipedia infobox,https://en.wikipedia.org/wiki/Karn_Sharma
+66b30f71,AB Dinda,1589,RA fast-medium,Right-arm [[Fast bowling|fast medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Ashok_Dinda
+a757b0d8,KA Pollard,1586,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Kieron_Pollard
+4ba44e19,M Muralitharan,1577,offbreak,Right-arm [[off spin|off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Muttiah_Muralitharan
+b2b50355,L Balaji,1574,RA fast-medium,Right-arm [[fast bowling|fast medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Lakshmipathy_Balaji
+3d7e087f,SK Trivedi,1557,RA fast-medium,Right-arm [[fast bowling|fast medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Siddharth_Trivedi
+7dc35884,Shakib Al Hasan,1515,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Shakib_Al_Hasan
+9d80c5e1,S Nadeem,1444,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Shahbaz_Nadeem
+0a8fce53,Mustafizur Rahman,1419,LA fast-medium,Left-arm [[fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Mustafizur_Rahman
+f0f628c7,MM Patel,1382,RA fast-medium,Right arm [[fast bowling|fast medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Munaf_Patel
+51a3c5ef,MJ McClenaghan,1346,LA fast-medium,Left-arm [[Fast bowling|fast medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Mitchell_McClenaghan
+acee4cc4,Imran Tahir,1340,legbreak,Right-arm [[leg spin|leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Imran_Tahir
+e94915e6,SM Curran,1308,LA fast-medium,Left-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Sam_Curran
+f5180fe6,MG Johnson,1297,LA fast,Left-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Mitchell_Johnson
+0f721006,JO Holder,1285,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Jason_Holder
+808f425a,JP Faulkner,1276,LA fast-medium,Left-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/James_Faulkner_(cricketer)
+13c35c9e,TG Southee,1262,RA fast-medium,Right-arm [[fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Tim_Southee
+3fb19989,MA Starc,1258,LA fast,Left-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Mitchell_Starc
+dcf81436,S Kaul,1238,RA medium,Right-arm [[fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Siddarth_Kaul
+bb18be76,SK Warne,1223,legbreak,Right-arm [[Leg spin|leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Shane_Warne
+03806cf8,JR Hazlewood,1214,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Josh_Hazlewood
+46a9bea1,TU Deshpande,1194,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Tushar_Deshpande
+f19ccfad,Washington Sundar,1186,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Washington_Sundar
+3c6ffae8,YK Pathan,1184,offbreak,Right arm [[off spin|off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Yusuf_Pathan
+abfeb126,M Kartik,1182,LA orthodox,[[Slow left arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Murali_Kartik
+acdc62f5,A Nortje,1169,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Anrich_Nortje
+2f9d0389,LH Ferguson,1145,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Lockie_Ferguson
+efc04be7,Noor Ahmad,1141,LA orthodox,[[Left-arm unorthodox spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Noor_Ahmad
+c8179c68,SB Jakati,1101,LA orthodox,Slow left-arm orthodox,wikipedia infobox,https://en.wikipedia.org/wiki/Shadab_Jakati
+81c36ee9,M Jansen,1081,LA fast,Left-arm [[fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Marco_Jansen
+0a3d54b9,VR Aaron,1065,RA fast,Right-arm fast,wikipedia infobox,https://en.wikipedia.org/wiki/Varun_Aaron
+b681e71e,GJ Maxwell,1047,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Glenn_Maxwell
+7a8bd078,S Gopal,1000,legbreak,Right-arm [[leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Shreyas_Gopal
+0c2730df,A Kumble,983,legbreak,[[leg spin|Leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Anil_Kumble
+32198ae0,MC Henriques,979,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Moises_Henriques
+d9273ee7,MP Stoinis,975,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Marcus_Stoinis
+6b8eb6e5,S Sreesanth,947,RA fast-medium,Right-arm fast-medium,wikipedia infobox,https://en.wikipedia.org/wiki/S._Sreesanth
+85aae393,Iqbal Abdulla,943,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Iqbal_Abdulla
+5d9a1a73,R Sharma,935,legbreak,Legbreak googly,wikipedia infobox,"https://en.wikipedia.org/wiki/Rahul_Sharma_(cricketer,_born_1986)"
+7c3b3b78,VG Arora,931,RA fast-medium,Right arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Vaibhav_Arora
+1dc12ab9,SK Raina,930,offbreak,Right-arm [[off-spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Suresh_Raina
+ae78bc32,MS Gony,925,RA medium,Right-arm [[fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Manpreet_Gony
+2a2e6343,DT Christian,922,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Dan_Christian
+7210d461,Yash Dayal,920,LA fast-medium,Left arm [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Yash_Dayal
+dd09ff8e,B Lee,916,RA fast,Right-arm [[fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Brett_Lee
+9fc0ef64,PJ Sangwan,905,LA medium,Left-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Pradeep_Sangwan
+f24c6701,M Theekshana,902,offbreak,Right-arm [[off spin|off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Maheesh_Theekshana
+e2db2409,M Ashwin,898,legbreak,Right-arm [[leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Murugan_Ashwin
+56ab442f,NM Coulter-Nile,892,RA fast,Right-arm fast,wikipedia infobox,https://en.wikipedia.org/wiki/Nathan_Coulter-Nile
+1c914163,Yuvraj Singh,882,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Yuvraj_Singh
+2cffab74,Mukesh Kumar,879,RA medium,Right-arm [[Fast bowling|medium]]<ref>{{cite news |title=WI vs IND: Mukesh Kumar picks maiden ODI wicket in debut match at Barbados |url=https://www.indiatoday.in/sports/cricket/story/west-indies-vs-india-mukesh-kumar-maiden-wicket-2412738-2023-07-27 |access-date=1 August 2023 |work=India Today |language=en}}</ref>,wikipedia infobox,https://en.wikipedia.org/wiki/Mukesh_Kumar_(cricketer)
+c05edf8e,Harpreet Brar,875,LA orthodox,Slow left-arm orthodox,wikipedia infobox,https://en.wikipedia.org/wiki/Harpreet_Brar
+bb351c23,MM Ali,869,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Moeen_Ali
+39a2dfa8,R Tewatia,866,legbreak,Right-arm [[leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Rahul_Tewatia
+12eddf28,RJ Harris,865,RA fast,Right-arm [[fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Ryan_Harris_(cricketer)
+9440ef41,Suyash Sharma,822,legbreak,Right-arm [[leg spin|leg-break]],wikipedia infobox,https://en.wikipedia.org/wiki/Suyash_Sharma
+fa463154,AB Agarkar,820,RA fast-medium,right-arm fast medium,wikipedia infobox,https://en.wikipedia.org/wiki/Ajit_Agarkar
+a97c8ec2,PWH de Silva,808,legbreak,Right-arm [[Leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Wanindu_Hasaranga
+896d78ad,AD Mathews,807,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Angelo_Mathews
+64839cb3,M Pathirana,797,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Matheesha_Pathirana
+957532de,S Aravind,788,LA fast-medium,Left-arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Sreenath_Aravind
+d7c6af50,DL Vettori,785,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Daniel_Vettori
+5d2eea49,Kartik Tyagi,775,RA fast,Right arm fast,wikipedia infobox,https://en.wikipedia.org/wiki/Kartik_Tyagi
+1a0c3177,P Awana,774,unknown,,,
+a9fd84fb,M Markande,768,legbreak,Right-arm [[leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Mayank_Markande
+3a60e0b5,WD Parnell,758,LA fast-medium,Left-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Wayne_Parnell
+f62772e5,P Negi,733,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Pawan_Negi
+e087956b,BA Stokes,723,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Ben_Stokes
+0f12f9df,NLTC Perera,715,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Thisara_Perera
+7c7d63a2,AJ Tye,714,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Andrew_Tye
+21d4e29b,Navdeep Saini,710,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Navdeep_Saini
+7c503806,J Botha,709,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Johan_Botha_(cricketer)
+ffe699c0,CJ Jordan,709,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Chris_Jordan_(cricketer)
+e4a0deae,MJ Santner,704,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Mitchell_Santner
+2e8994e7,JP Duminy,701,offbreak,Right-arm [[Off spin|offbreak]],wikipedia infobox,https://en.wikipedia.org/wiki/JP_Duminy
+26a85969,R Dhawan,693,RA fast-medium,Right-arm [[fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Rishi_Dhawan
+c404f58a,DP Nannes,689,LA fast-medium,Left-arm fast-medium,wikipedia infobox,https://en.wikipedia.org/wiki/Dirk_Nannes
+c38d3503,Shivam Mavi,687,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Shivam_Mavi
+77b1aa15,Harshit Rana,679,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Harshit_Rana
+c33d8116,Mohsin Khan,678,LA fast-medium,Left arm [[Fast bowling|medium fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Mohsin_Khan_(Indian_cricketer)
+f9e6e7ef,Shahbaz Ahmed,675,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Shahbaz_Ahmed_(cricketer)
+6aed7e79,PV Tambe,674,legbreak,Right arm [[leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Pravin_Tambe
+f834dcfc,L Ngidi,645,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Lungi_Ngidi
+bd17b45f,STR Binny,611,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Stuart_Binny
+eaa76d3c,C Green,603,RA fast-medium,Right-arm [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Cameron_Green
+45c2196c,DE Bollinger,600,LA fast,Left-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Doug_Bollinger
+557153ca,KK Cooper,600,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Kevon_Cooper
+90de905a,K Gowtham,599,offbreak,Right-arm [[off-break]],wikipedia infobox,https://en.wikipedia.org/wiki/Krishnappa_Gowtham
+3d8feaf8,MR Marsh,593,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Mitchell_Marsh
+db584dad,CH Gayle,584,offbreak,Right-arm [[off-break]],wikipedia infobox,https://en.wikipedia.org/wiki/Chris_Gayle
+db31895a,AS Rajpoot,567,RA fast-medium,Right-arm [[Fast Bowling#Categorisation|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Ankit_Rajpoot
+13fc5c6d,DS Rathi,561,unknown,,,
+35205dfc,DR Smith,557,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Dwayne_Smith
+9a158001,Azhar Mahmood,552,RA fast-medium,Right-arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Azhar_Mahmood
+54e52590,Vijaykumar Vyshak,550,RA medium,Right arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Vijaykumar_Vyshak
+2a72fd4f,Harmeet Singh,549,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Harmeet_Singh_Bansal
+bd77eb62,A Symonds,540,unknown,,,
+871e9faf,Basil Thampi,539,RA fast-medium,Right-arm [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Basil_Thampi
+addfb70e,SW Tait,534,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Shaun_Tait
+81c08fa3,Umran Malik,519,RA fast,Right-arm fast,wikipedia infobox,https://en.wikipedia.org/wiki/Umran_Malik
+b8527c3d,Rasikh Salam,517,RA fast-medium,Right-arm [[Fast bowling|fast medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Rasikh_Salam
+5750bcb4,E Malinga,516,RA fast-medium,Right-arm [[Fast bowling|fast medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Eshan_Malinga
+d8b2f218,BB Sran,516,LA fast-medium,Left-arm [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Barinder_Sran
+fcc21ace,A Kamboj,513,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Anshul_Kamboj
+765a4731,Mukesh Choudhary,512,LA medium,Left arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Mukesh_Choudhary
+4b31f3a3,Yash Thakur,501,RA fast-medium,Right-arm fast-medium,wikipedia infobox,https://en.wikipedia.org/wiki/Yash_Thakur
+5b040b81,A Singh,486,RA fast-medium,Right-arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Amit_Singh_(cricketer)
+2cdce1be,C Sakariya,479,LA fast-medium,Left-arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Chetan_Sakariya
+c7a995d3,R Sai Kishore,477,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Sai_Kishore
+14f96089,A Zampa,475,legbreak,Right-arm [[Leg-spin|Leg-Break]],wikipedia infobox,https://en.wikipedia.org/wiki/Adam_Zampa
+80b2fb19,Prince Yadav,474,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Prince_Yadav
+e0407c01,IC Pandey,469,RA fast-medium,Right-arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Ishwar_Pandey
+f708a0bc,GB Hogg,466,LA wrist,Left-arm [[Left-arm unorthodox spin|wrist spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Brad_Hogg
+7d92277a,Mujeeb Ur Rahman,465,offbreak,Right-arm [[off-spin|off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Mujeeb_Ur_Rahman
+4c5d73db,CR Woakes,463,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Chris_Woakes
+05c2ca46,RE van der Merwe,455,LA orthodox,[[Left-arm orthodox spin|Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Roelof_van_der_Merwe
+b0946605,AS Joseph,454,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Alzarri_Joseph
+5d096f3d,RR Powar,443,offbreak,Right-arm [[off spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Ramesh_Powar
+ab89348d,MF Maharoof,441,RA fast-medium,Right-arm [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Farveez_Maharoof
+c18496e1,Bipul Sharma,436,LA orthodox,Slow left-arm orthodox,wikipedia infobox,https://en.wikipedia.org/wiki/Bipul_Sharma
+4125d931,J Suchith,434,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Jagadeesha_Suchith
+69be866a,Anureet Singh,430,RA fast-medium,Right-arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Anureet_Singh
+327b58d3,PVD Chameera,420,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Dushmantha_Chameera
+62af8546,Mohammad Nabi,419,offbreak,Right-arm off spin,wikipedia infobox,https://en.wikipedia.org/wiki/Mohammad_Nabi
+64775749,RP Meredith,415,RA fast,Right-arm [[fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Riley_Meredith
+12314277,Arshad Khan,413,LA medium,Left-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Arshad_Khan_(Indian_cricketer)
+c0c411cb,Naveen-ul-Haq,407,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Naveen-ul-Haq
+81049310,J Yadav,398,offbreak,Right-arm [[off-break]],wikipedia infobox,https://en.wikipedia.org/wiki/Jayant_Yadav
+73ad96ed,DJ Hooda,391,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Deepak_Hooda
+9eb1455b,NT Ellis,390,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Nathan_Ellis
+f3171936,BW Hilfenhaus,390,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Ben_Hilfenhaus
+caf69bf7,DR Sams,389,LA fast-medium,Left-arm [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Daniel_Sams
+465aa633,N Burger,383,LA fast-medium,Left-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Nandre_Burger
+c5aef772,R Shepherd,381,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Romario_Shepherd
+4933f499,JP Behrendorff,379,LA fast-medium,Left-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Jason_Behrendorff
+4bd09374,Akash Madhwal,376,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Akash_Madhwal
+24d94623,Ankit Sharma,375,LA orthodox,Slow left-arm orthodox,wikipedia infobox,https://en.wikipedia.org/wiki/Ankit_Sharma_(cricketer)
+f29185a1,Abhishek Sharma,374,LA orthodox,[[Left-arm orthodox spin|Slow left-arm orthodox spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Abhishek_Sharma
+c654af19,R McLaren,372,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Ryan_McLaren
+034b4b7d,VRV Singh,371,RA fast-medium,Right-arm [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/V._R._V._Singh
+2498e163,JR Hopes,369,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/James_Hopes
+8f6dd463,Azmatullah Omarzai,369,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Azmatullah_Omarzai
+2af1b6d2,AN Ahmed,362,RA fast-medium,Right-arm [[Fast bowler|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Abu_Nechim
+93a17209,VY Mahesh,359,RA fast-medium,Right-arm [[Fast bowling (cricket)|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Yo_Mahesh
+e4cdf230,AS Roy,351,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Anukul_Roy
+740742ef,RG Sharma,349,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Rohit_Sharma
+aad0c365,Nithish Kumar Reddy,349,RA fast-medium,Right-arm [[fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Nitish_Kumar_Reddy
+dfc4d8b5,KW Richardson,345,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Kane_Richardson
+04a418e8,R Parag,334,legbreak,"Right-arm [[Off spin|off break]], [[Leg spin|leg break]]",wikipedia infobox,https://en.wikipedia.org/wiki/Riyan_Parag
+ee7d0c82,GD McGrath,329,RA fast-medium,Right arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Glenn_McGrath
+b552a935,AC Thomas,327,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Alfonso_Thomas
+b1451597,LR Shukla,326,RA fast-medium,Right-arm [[fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Laxmi_Ratan_Shukla
+fd835ab3,DJ Hussey,323,offbreak,Right-arm [[Off spin|offbreak]],wikipedia infobox,https://en.wikipedia.org/wiki/David_Hussey
+50c6bc2b,LS Livingstone,321,unknown,,,
+68c56d09,KA Jamieson,315,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Kyle_Jamieson
+8abdf100,CJ Anderson,315,LA fast-medium,Left-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Corey_Anderson_(cricketer)
+66cf56a5,A Mithun,312,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Abhimanyu_Mithun
+e32d22f6,Pankaj Singh,311,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Pankaj_Singh_(cricketer)
+3edb58fc,AD Mascarenhas,310,RA fast-medium,Right-arm [[Seam bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Dimitri_Mascarenhas
+aa8d28ae,D Wiese,307,RA fast-medium,Right arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/David_Wiese
+2049f3a0,SJ Srivastava,306,LA fast-medium,Left-arm fast-medium,wikipedia infobox,https://en.wikipedia.org/wiki/Shalabh_Srivastava
+dc4686e6,BA Bhatt,303,LA orthodox,Slow left-arm orthodox,wikipedia infobox,https://en.wikipedia.org/wiki/Bhargav_Bhatt_(cricketer)
+0a67aec0,Akash Deep,302,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Akash_Deep
+f233bbb4,ST Jayasuriya,301,LA orthodox,Slow left arm orthodox,wikipedia infobox,https://en.wikipedia.org/wiki/Sanath_Jayasuriya
+5ffc0565,V Nigam,301,unknown,,,
+133bbd61,Brijesh Sharma,297,unknown,,,
+ad427b5c,Lalit Yadav,294,offbreak,Right-arm offbreak,wikipedia infobox,https://en.wikipedia.org/wiki/Lalit_Yadav_(Delhi_cricketer)
+3204c99f,G Coetzee,292,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Gerald_Coetzee
+f6d8a7ab,K Kartikeya,290,LA orthodox,"Slow Left arm Orthodox, Left arm Wrist spin",wikipedia infobox,https://en.wikipedia.org/wiki/Kumar_Kartikeya
+2e11c706,BCJ Cutting,288,RA fast-medium,Right-arm fast-medium,wikipedia infobox,https://en.wikipedia.org/wiki/Ben_Cutting
+bcce309e,WPUJC Vaas,288,LA fast-medium,Left-arm [[fast bowling|fast medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Chaminda_Vaas
+725529bc,SC Ganguly,280,RA medium,Right-arm [[fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Sourav_Ganguly
+88fccd6c,SM Pollock,280,RA fast-medium,Right arm [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Shaun_Pollock
+5bdcdb72,TM Dilshan,275,offbreak,Right-arm [[off spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Tillakaratne_Dilshan
+280fff14,Sakib Hussain,274,RA fast-medium,Right-arm [[fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Sakib_Hussain
+9f961c14,Joginder Sharma,272,RA fast-medium,Right arm [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Joginder_Sharma
+d68e7f48,R Rampaul,272,RA fast-medium,Right arm [[fast bowling|fast medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Ravi_Rampaul
+1c2a64cd,A Ashish Reddy,270,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Ashish_Reddy
+ef5da05c,AG Murtaza,269,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Ali_Murtaza
+3b53243a,XC Bartlett,269,RA fast-medium,Right-arm [[Pace bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Xavier_Bartlett
+e342e5fb,CR Brathwaite,266,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Carlos_Brathwaite
+e9c7f0d0,Fazalhaq Farooqi,266,LA fast,Left-arm fast,wikipedia infobox,https://en.wikipedia.org/wiki/Fazalhaq_Farooqi
+64d43928,Sohail Tanvir,265,LA fast-medium,Left-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Sohail_Tanvir
+ba607b88,V Kohli,264,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Virat_Kohli
+76388dc8,S Badree,263,legbreak,Right-arm [[leg spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Samuel_Badree
+0994d0ae,V Shankar,258,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Vijay_Shankar
+30df8c66,Simarjeet Singh,256,RA fast-medium,Right arm [[Fast bowling|medium fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Simarjeet_Singh
+b483905d,Akash Singh,256,LA fast-medium,Left-arm [[medium-fast]],wikipedia infobox,"https://en.wikipedia.org/wiki/Akash_Singh_(cricketer,_born_2002)"
+29d72eb2,AA Chavan,255,LA orthodox,Slow left-arm orthodox,wikipedia infobox,https://en.wikipedia.org/wiki/Ankeet_Chavan
+2e78f685,KR Sen,255,RA fast,Right arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Kuldeep_Sen
+e86754b2,TK Curran,252,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Tom_Curran_(cricketer)
+342d8ade,CRD Fernando,249,RA fast,Right arm [[fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Dilhara_Fernando
+3eac9d95,JDP Oram,244,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Jacob_Oram
+c03c6200,DJG Sammy,244,RA fast-medium,Right-arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Daren_Sammy
+ea0cdc12,BAW Mendis,244,offbreak,Right-arm [[off break|off spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Ajantha_Mendis
+83c3e8e3,SH Johnson,243,LA fast,Left-arm [[fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Spencer_Johnson_(cricketer)
+91ffa6c6,JD Ryder,241,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Jesse_Ryder
+7b44eb3e,Shivang Kumar,240,unknown,,,
+a45a5e8d,AM Nayar,239,RA medium,Right-arm [[Fast bowling|Medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Abhishek_Nayar
+350bb1b1,AF Milne,238,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Adam_Milne
+b57f8a9a,BJ Hodge,238,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Brad_Hodge
+9ca68676,AM Ghazanfar,237,offbreak,Right arm [[off spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Allah_Ghazanfar
+9061a703,J Little,236,LA fast,Left-arm fast,wikipedia infobox,https://en.wikipedia.org/wiki/Josh_Little
+99b202b3,A Chandila,234,offbreak,Right-arm offbreak,wikipedia infobox,https://en.wikipedia.org/wiki/Ajit_Chandila
+b1ad996b,MP Yadav,230,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Mayank_Yadav
+6a26221c,AK Markram,230,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Aiden_Markram
+94d7f855,C de Grandhomme,230,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Colin_de_Grandhomme
+dec8e038,J Theron,230,RA fast-medium,Right arm [[Fast bowling#Categorisation of fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Rusty_Theron
+edb3d4f8,KC Cariappa,224,legbreak,[[Leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/K._C._Cariappa_(cricketer)
+fb2d1dda,N Rana,223,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Nitish_Rana
+d92e42f5,KP Appanna,222,LA orthodox,[[Left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/K._P._Appanna
+4353bba5,YA Abdulla,222,LA fast-medium,Left arm [[Fast bowling#Terminology|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Yusuf_Abdulla
+57efa3be,SB Styris,222,RA medium,Right-arm [[fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Scott_Styris
+9219eff0,JDS Neesham,222,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/James_Neesham
+f752db61,JL Pattinson,222,RA fast-medium,Right-arm [[Fast bowling|fast-medium]]<ref name=cricaus/>,wikipedia infobox,https://en.wikipedia.org/wiki/James_Pattinson
+fe763256,Y Venugopal Rao,222,offbreak,Right arm [[off spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Venugopal_Rao_(cricketer)
+7f048519,DJ Willey,221,LA fast-medium,Left-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/David_Willey_(cricketer)
+c24a2c5d,S Tyagi,220,RA fast-medium,Right arm [[fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Sudeep_Tyagi
+f846de6a,MN Samuels,219,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Marlon_Samuels
+245c97cb,TS Mills,218,LA fast,Left-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Tymal_Mills
+59559bc2,J Overton,217,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Jamie_Overton
+0c9652b0,HR Shokeen,213,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Hrithik_Shokeen
+1647bd37,Karanveer Singh,213,legbreak,Right-arm legbreak & googly,wikipedia infobox,https://en.wikipedia.org/wiki/Karanveer_Singh
+20a941bb,M Ntini,213,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Makhaya_Ntini
+7ca5e05d,RS Bopara,213,RA medium,Right-arm [[fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Ravi_Bopara
+5f26df4f,VS Malik,212,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Vikramjeet_Malik
+d718440b,V Pratap Singh,211,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Veer_Pratap_Singh
+b410bd3d,S Lamichhane,211,legbreak,[[Leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Sandeep_Lamichhane
+1da489ff,S Kaushik,210,LA wrist,[[Slow left-arm wrist-spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Shivil_Kaushik
+36619795,Zeeshan Ansari,209,legbreak,Legbreak googly,wikipedia infobox,https://en.wikipedia.org/wiki/Zeeshan_Ansari
+9caf69a1,WG Jacks,203,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Will_Jacks
+25228673,Harsh Dubey,200,LA orthodox,Slow left-arm orthodox,wikipedia infobox,https://en.wikipedia.org/wiki/Harsh_Dubey
+9170ff49,Parvez Rasool,200,offbreak,Right-arm off break,wikipedia infobox,https://en.wikipedia.org/wiki/Parvez_Rasool
+e03b66ec,Mohammad Asif,199,RA fast-medium,Right armed [[fast bowling|medium fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Mohammad_Asif_(cricketer)
+ee1b6c27,N Thushara,198,RA fast-medium,Right arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Nuwan_Thushara
+c64c2443,J Syed Mohammad,196,LA orthodox,[[Slow left arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Syed_Mohammed
+d45c29b1,Ashwani Kumar,196,LA fast-medium,Left arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Ashwani_Kumar_(cricketer)
+4c4fa80b,SMSM Senanayake,195,offbreak,Right-arm [[off spin|off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Sachithra_Senanayake
+af7dadf7,B Akhil,193,RA fast-medium,Right-arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Balachandra_Akhil
+cf0ccafa,M Siddharth,193,LA orthodox,Slow left arm orthodox,wikipedia infobox,https://en.wikipedia.org/wiki/Manimaran_Siddharth
+4f629497,SE Bond,191,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Shane_Bond
+16043342,AB McDonald,188,RA fast-medium,Right-arm [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Andrew_McDonald_(cricketer)
+02dfebbe,Yash Raj Punja,186,unknown,,,
+0dc00542,Shahid Afridi,185,legbreak,Right-arm [[leg spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Shahid_Afridi
+b4f5c2d9,KL Nagarkoti,185,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Kamlesh_Nagarkoti
+641ac5ff,IS Sodhi,182,legbreak,Right-arm [[leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Ish_Sodhi
+ac5ae4af,I Udana,182,LA medium,Left-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Isuru_Udana
+39f01cdb,KP Pietersen,180,offbreak,Right arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Kevin_Pietersen
+529eb9e0,OC McCoy,180,LA fast-medium,Left-arm fast-medium,wikipedia infobox,https://en.wikipedia.org/wiki/Obed_McCoy
+75224f22,KMA Paul,180,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Keemo_Paul
+f5f18a18,S Randiv,180,offbreak,Right-arm [[offbreak]],wikipedia infobox,https://en.wikipedia.org/wiki/Suraj_Randiv
+b2a79f17,B Laughlin,179,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Ben_Laughlin_(cricketer)
+cdc6bdba,S Sandeep Warrier,176,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Sandeep_Warrier
+4d7f517e,AJ Hosein,175,LA orthodox,Slow left-arm orthodox,wikipedia infobox,https://en.wikipedia.org/wiki/Akeal_Hosein
+172dff15,C Bosch,171,RA fast-medium,Right-arm fast medium,wikipedia infobox,https://en.wikipedia.org/wiki/Corbin_Bosch
+6ef60d3a,Kamran Khan,170,LA fast-medium,Left-arm fast-medium,wikipedia infobox,https://en.wikipedia.org/wiki/Kamran_Khan_(Indian_cricketer)
+e412cb64,HF Gurney,169,LA fast-medium,Left-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Harry_Gurney
+ece7b6b3,PP Hinge,168,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Praful_Hinge
+11614d87,D Pretorius,166,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Dwaine_Pretorius
+e84ac20c,MJ Henry,166,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Matt_Henry_(cricketer)
+983f2f61,Swapnil Singh,165,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Swapnil_Singh
+d1c94b25,CK Langeveldt,165,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Charl_Langeveldt
+fa2f1dde,K Khejroliya,163,LA fast-medium,Left-arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Kulwant_Khejroliya
+d2340a43,Anand Rajan,162,RA medium,Right-arm Medium,wikipedia infobox,https://en.wikipedia.org/wiki/Anand_Rajan
+a4e37e47,S Dube,162,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Shivam_Dube
+0c432afb,P Parameswaran,159,LA fast-medium,Left-arm [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Prasanth_Parameswaran
+acd4f5dc,DP Vijaykumar,159,unknown,,,
+cc61ee8f,Gurjapneet Singh,159,LA fast-medium,Left-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Gurjapneet_Singh
+b56dc5f7,BE Hendricks,157,LA fast-medium,Left-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Beuran_Hendricks
+260fd380,AM Salvi,156,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Aavishkar_Salvi
+dadbdb68,JA Duffy,156,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Jacob_Duffy
+cf73ad76,JEC Franklin,155,LA medium,Left-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/James_Franklin_(cricketer)
+9a963804,LE Plunkett,154,RA fast-medium,Right-arm [[fast bowling|fast medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Liam_Plunkett
+0604ef16,SB Bangar,153,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Sanjay_Bangar
+16dfcc19,Umar Gul,153,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Umar_Gul
+25eeb281,PC Valthaty,153,offbreak,Right-arm offbreak,wikipedia infobox,https://en.wikipedia.org/wiki/Paul_Valthaty
+aaa1b522,TL Suman,152,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Tirumalasetti_Suman
+6834d1f2,B Stanlake,150,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Billy_Stanlake
+a7c226e1,FH Edwards,150,RA fast,Right arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Fidel_Edwards
+a316d663,GC Viljoen,146,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Hardus_Viljoen
+4885bbe6,Yudhvir Singh,145,RA fast-medium,Right-arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Yudhvir_Singh_(cricketer)
+5f4e9e8f,RR Raje,144,RA fast-medium,Right-armed [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Rohan_Raje
+626c5379,R Sathish,144,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Rajagopal_Sathish
+b2ae53f5,T Thushara,144,LA fast-medium,Left-arm [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Thilan_Thushara
+798cc28e,KM Asif,143,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/KM_Asif
+fb693839,S Ladda,141,legbreak,Right arm [[Leg spin|leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Sarabjit_Ladda
+8ba8195d,V Sehwag,138,offbreak,Right arm [[off spin|off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Virender_Sehwag
+a457cfb5,Mayank Dagar,138,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Mayank_Dagar
+50c09020,Ashok Sharma,136,unknown,,,
+6ad3a659,P Amarnath,132,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Palani_Amarnath
+a1d053dd,SS Cottrell,131,LA fast-medium,Left-arm fast-medium,wikipedia infobox,https://en.wikipedia.org/wiki/Sheldon_Cottrell
+de4b0555,R Shukla,130,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Rahul_Shukla
+8d92a2c3,MA Wood,127,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Mark_Wood_(cricketer)
+8db7f47f,RJW Topley,125,LA fast-medium,Left-arm [[Fast bowling|Fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Reece_Topley
+4180d897,JE Taylor,122,RA fast,Right arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Jerome_Taylor
+a03bba42,T Shamsi,120,LA orthodox,[[Left-arm unorthodox spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Tabraiz_Shamsi
+d4eef961,M de Lange,116,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Marchant_de_Lange
+6f49cc6e,Shivam Sharma,114,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Shivam_Sharma
+8291f939,AL Menaria,113,LA orthodox,[[Slow left arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Ashok_Menaria
+287686fd,S Narwal,113,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Sumit_Narwal
+f18ba07f,Ankit Soni,112,legbreak,[[Leg break]] [[googly]],wikipedia infobox,https://en.wikipedia.org/wiki/Ankit_Soni
+d7b3a420,Jaskaran Singh,111,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Jaskaran_Singh_(Canada_cricketer)
+18e6906e,A Choudhary,108,LA medium,Left-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Aniket_Choudhary
+dddca1d6,SB Wagh,108,LA fast-medium,Left-arm [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Shrikant_Wagh
+44aac2f0,Arjun Tendulkar,107,LA fast-medium,Left-arm [[fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Arjun_Tendulkar
+469ea22b,KMDN Kulasekara,107,RA fast-medium,Right-arm [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Nuwan_Kulasekara
+9a0146b3,P Sahu,107,legbreak,[[Leg break]] [[googly]],wikipedia infobox,https://en.wikipedia.org/wiki/Pardeep_Sahu
+cedc1d9a,P Suyal,107,LA fast-medium,Left-arm fast-medium,wikipedia infobox,https://en.wikipedia.org/wiki/Pawan_Suyal
+8a668774,Shoaib Ahmed,103,RA fast-medium,Right-arm fast-medium,wikipedia infobox,https://en.wikipedia.org/wiki/Shoaib_Ahmed_(Indian_cricketer)
+a9da7784,KJ Abbott,102,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Kyle_Abbott_(cricketer)
+b2570b38,RV Gomez,97,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Raiphi_Gomez
+be869ccf,GHS Garton,97,LA fast-medium,Left-arm fast medium,wikipedia infobox,https://en.wikipedia.org/wiki/George_Garton
+23cca426,OF Smith,95,RA fast-medium,Right arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Odean_Smith
+1ee08e9a,JA Richardson,94,RA fast,Right-arm [[fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Jhye_Richardson
+da934ee8,MK Lomror,94,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Mahipal_Lomror
+26989d80,Shashank Singh,93,unknown,,,
+b52ffbbd,FA Allen,91,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Fabian_Allen
+5b615e7c,Raghu Sharma,90,legbreak,Legbreak googly,wikipedia infobox,https://en.wikipedia.org/wiki/Raghu_Sharma_(cricketer)
+a386e91b,PD Collingwood,90,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Paul_Collingwood
+cd8d2859,DG Nalkande,89,RA fast-medium,Right-arm [[Pace bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Darshan_Nalkande
+26d041c4,Sikandar Raza,88,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Sikandar_Raza
+2815fe50,AA Jhunjhunwala,88,offbreak,Right-arm [[off-break]],wikipedia infobox,https://en.wikipedia.org/wiki/Abhishek_Jhunjhunwala
+11061889,SR Dubey,87,unknown,,,
+2c76b512,DJ Muthuswami,84,RA fast-medium,Right-arm [[fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Domnic_Joseph
+7c3c0337,Auqib Nabi,84,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Auqib_Nabi
+890de8cb,Gagandeep Singh,84,unknown,,,
+a24be938,VR Iyer,84,RA medium,Right-arm [[fast medium|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Venkatesh_Iyer
+4ec07775,RN ten Doeschate,83,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Ryan_ten_Doeschate
+6eb146d2,Gurkeerat Singh,82,offbreak,Right-arm off break,wikipedia infobox,https://en.wikipedia.org/wiki/Gurkeerat_Singh
+ed5a5510,P Dubey,79,legbreak,[[Leg break]] [[googly]],wikipedia infobox,https://en.wikipedia.org/wiki/Praveen_Dubey
+6821ac10,JJ van der Wath,76,RA fast-medium,Right-arm fast-medium,wikipedia infobox,https://en.wikipedia.org/wiki/Johan_van_der_Wath
+3dba85c2,WA Mota,75,RA medium,Right arm [[Fast bowling|Medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Wilkin_Mota
+cca50cd6,LJ Wright,75,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Luke_Wright
+fb5f69e4,M Tiwari,75,unknown,,,
+2f3817ce,TP Sudhindra,74,RA fast,Right-arm fast,wikipedia infobox,https://en.wikipedia.org/wiki/TP_Sudhindra
+1e030637,V Puthur,73,LA wrist,Left-arm [[wrist spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Vignesh_Puthur
+402f8494,RJ Gleeson,73,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Richard_Gleeson
+dbc50253,AP Dole,73,RA fast-medium,Right-arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Aditya_Dole
+662c47a6,Y Nagar,72,offbreak,Right arm Offbreak,wikipedia infobox,https://en.wikipedia.org/wiki/Yogesh_Nagar
+107c26fb,KT Maphaka,71,LA fast,Left-arm [[Fast bowling|Fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Kwena_Maphaka
+e0351c86,DNT Zoysa,69,LA fast-medium,Left-arm fast-medium,wikipedia infobox,https://en.wikipedia.org/wiki/Nuwan_Zoysa
+63bff7f9,SM Harwood,67,RA fast-medium,Right arm [[Fast bowling#Categorisation of fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Shane_Harwood
+a1f1829d,K Goel,67,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Karan_Goel
+f842c2cf,MJ Clarke,66,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Michael_Clarke_(cricketer)
+be24ead0,Ramandeep Singh,66,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Ramandeep_Singh_(cricketer)
+ddc0828d,A Flintoff,66,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Andrew_Flintoff
+e38bce7a,MG Bracewell,66,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Michael_Bracewell_(cricketer)
+12b610c2,TM Head,64,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Travis_Head
+cb9b8664,W O'Rourke,64,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Will_O%27Rourke_(cricketer)
+9ab63e7b,Mohammad Hafeez,63,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Mohammad_Hafeez
+c6097d68,O Thomas,63,RA fast,Right-arm fast,wikipedia infobox,https://en.wikipedia.org/wiki/Oshane_Thomas
+012829ff,JW Hastings,61,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/John_Hastings_(cricketer)
+249d60c9,AU Rashid,60,legbreak,Right-arm [[leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Adil_Rashid
+03a83c50,V Viyaskanth,60,legbreak,Right arm leg break,wikipedia infobox,https://en.wikipedia.org/wiki/Vijayakanth_Viyaskanth
+82c10dac,Abhinandan Singh,60,unknown,,,
+1a2676c5,SA Abbott,59,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Sean_Abbott
+64c34cd0,Shoaib Malik,58,offbreak,Right-arm [[Off spin|off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Shoaib_Malik
+8e514b4c,Abdul Samad,58,legbreak,Right-arm [[leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Abdul_Samad_(Indian_cricketer)
+6ec424a9,ND Doshi,57,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Nayan_Doshi
+864c199e,AC Voges,56,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Adam_Voges
+27e71d47,K Upadhyay,56,RA medium,Right-hand medium,wikipedia infobox,https://en.wikipedia.org/wiki/Krishnakant_Upadhyay
+670709ec,SB Joshi,55,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Sunil_Joshi
+030f3089,K Yadav,54,LA fast-medium,Left-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Kuldip_Yadav
+fffa744b,Naman Dhir,53,offbreak,Right-arm [[Off spin|off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Naman_Dhir
+78eb4223,KAJ Roach,52,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Kemar_Roach
+0264c10e,D Salunkhe,51,legbreak,Legbreak,wikipedia infobox,https://en.wikipedia.org/wiki/Dinesh_Salunkhe
+eade4650,DJ Mitchell,51,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Daryl_Mitchell_(New_Zealand_cricketer)
+531f0278,K Santokie,51,unknown,,,
+025c4400,MJ Suthar,50,LA orthodox,[[Left-arm orthodox spin|Slow left-arm orthodox spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Manav_Suthar
+94bc776b,D Kalyankrishna,50,RA fast-medium,Right arm [[medium fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Doddapaneni_Kalyankrishna
+f24ca2ba,C Nanda,50,legbreak,Leg break,wikipedia infobox,https://en.wikipedia.org/wiki/Chetanya_Nanda
+fef92afc,SC Kuggeleijn,50,RA fast-medium,Right-arm [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Scott_Kuggeleijn
+0a476045,S Dhawan,49,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Shikhar_Dhawan
+50758325,B Geeves,49,RA fast-medium,Right-arm [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Brett_Geeves
+26ff4c29,RJ Peterson,48,LA orthodox,[[Left arm orthodox spin|Slow left arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Robin_Peterson
+1558d83b,GS Sandhu,48,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Gurinder_Sandhu
+6581d753,JM Kemp,47,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Justin_Kemp
+92500ad5,SS Mishra,47,LA fast-medium,Left arm medium fast,wikipedia infobox,https://en.wikipedia.org/wiki/Sushant_Mishra
+10a91f35,Shoaib Akhtar,46,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Shoaib_Akhtar
+73c18486,KR Mayers,46,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Kyle_Mayers
+d014d5ac,SE Rutherford,46,RA fast-medium,Right-arm [[Fast bowling|Fast medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Sherfane_Rutherford
+d0513f63,CL White,46,legbreak,Right-arm [[leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Cameron_White
+26e5cabf,MK Tiwary,45,legbreak,Right-arm [[leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Manoj_Tiwary_(cricketer)
+8b9704ae,L Ablish,45,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Love_Ablish
+99ed60f8,JPR Scantlebury-Searles,45,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Javon_Searles
+a90e53ec,MW Short,45,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Matthew_Short
+b8d490fd,AJ Finch,44,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Aaron_Finch
+449f4e3c,B Muzarabani,44,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Blessing_Muzarabani
+7d3937ed,DJ Thornely,44,offbreak,Right-arm medium<br />Right-arm off spin,wikipedia infobox,https://en.wikipedia.org/wiki/Dominic_Thornely
+94253925,GH Vihari,43,offbreak,Right-arm [[off-break]],wikipedia infobox,https://en.wikipedia.org/wiki/Hanuma_Vihari
+c3c92b42,RS Hangargekar,43,RA fast,"Right-arm [[fast bowling|fast]]<ref>{{cite web|url=https://sportstar.thehindu.com/cricket/rajvardhan-hangargekar-u-19-world-cup-tuljapur-fast-bowling-stallion-matapurkar/article38375135.ece |title=Meet Rajvardhan Hangargekar, India's 19-year-old speed bowler |work=Sport Star csk|access-date=11 February 2022}}</ref>",wikipedia infobox,https://en.wikipedia.org/wiki/Rajvardhan_Hangargekar
+d167edd3,SM Boland,43,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Scott_Boland
+d7a57f75,D du Preez,43,RA fast-medium,Right arm [[Fast bowling#Categorisation of fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Dillon_du_Preez
+a1d95bd8,LB Williams,42,RA fast-medium,Right arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Lizaad_Williams
+08548b13,PHKD Mendis,42,unknown,,,
+94eac556,CJ McKay,42,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Clint_McKay
+c42aaf71,M Manhas,42,offbreak,Right-arm [[off spin|off-break]],wikipedia infobox,https://en.wikipedia.org/wiki/Mithun_Manhas
+3ae3f034,AUK Pathan,41,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Asad_Pathan
+872b03f7,A Badoni,41,offbreak,Right arm [[Offspin|off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Ayush_Badoni
+3ff033bb,MD Shanaka,38,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Dasun_Shanaka
+65b6943c,L Wood,38,LA fast-medium,Left-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Luke_Wood_(cricketer)
+facb9086,SD Chitnis,38,offbreak,Right-arm off break,wikipedia infobox,https://en.wikipedia.org/wiki/Siddharth_Chitnis
+fdcb08c2,A Uniyal,38,LA fast-medium,Left-arm [[fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Amit_Uniyal
+e5437608,GF Linde,37,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/George_Linde
+4b57e452,M Vijay,37,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Murali_Vijay
+8361e524,SSB Magala,37,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Sisanda_Magala
+85b3fab2,T Stubbs,37,offbreak,Right-arm [[Off spin|off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Tristan_Stubbs
+b2b23612,RG More,37,RA fast-medium,Right-arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Ronit_More
+d2c2b2d5,SR Tendulkar,37,unknown,,,
+0b60eb09,KA Maharaj,36,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Keshav_Maharaj
+0a4ebc61,T Henderson,36,RA fast-medium,Right-arm [[Fast bowling#Terminology|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Tyron_Henderson
+c695b423,PH Solanki,36,legbreak,Right-arm [[Legbreak]],wikipedia infobox,https://en.wikipedia.org/wiki/Prashant_Solanki
+ce4cc4d5,R Ninan,36,offbreak,Right-arm offbreak,wikipedia infobox,https://en.wikipedia.org/wiki/Ryan_Ninan
+e48a4814,Krish Bhagat,36,unknown,,,
+9d704f6f,SZ Mulani,33,LA orthodox,Slow Left arm orthodox,wikipedia infobox,https://en.wikipedia.org/wiki/Shams_Mulani
+cfa4bd2b,Y Prithvi Raj,33,LA medium,Left-arm [[Fast Bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Prithvi_Raj_(cricketer)
+ba6b2f91,RA Bawa,32,RA fast-medium,Right-arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Raj_Angad_Bawa
+38f2c66c,VS Yeligati,32,unknown,,,
+4b4d1957,PM Sarvesh Kumar,31,RA medium,Right arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Sarvesh_Kumar
+6c79c098,DA Payne,31,LA fast-medium,Left-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/David_Payne_(cricketer)
+9a46c4e5,GD Phillips,31,offbreak,Right arm [[off-break]],wikipedia infobox,https://en.wikipedia.org/wiki/Glenn_Phillips_(cricketer)
+9868bc75,BMAJ Mendis,30,legbreak,[[Leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Jeevan_Mendis
+52294a79,H Sharma,30,legbreak,Right-arm [[leg spin|leg-break]],wikipedia infobox,https://en.wikipedia.org/wiki/Himanshu_Sharma_(cricketer)
+5673a3fc,NL McCullum,30,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Nathan_McCullum
+97290faf,S Joseph,30,RA fast,Right-arm [[Fast bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Shamar_Joseph
+c69a7b5c,AS Raut,30,legbreak,Legbreak googly,wikipedia infobox,https://en.wikipedia.org/wiki/Abhishek_Raut
+0d232ffd,MA Khote,30,unknown,,,
+c27b5a0e,PVSN Raju,29,RA fast-medium,Right arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Satyanarayana_Raju_(cricketer)
+8dc152d1,D Jansen,28,LA fast,Left-arm [[Fast bowling|Fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Duan_Jansen
+de7d833e,D Madushanka,28,LA fast-medium,Left-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Dilshan_Madushanka
+e186f49c,Mashrafe Mortaza,28,RA fast,Right arm Fast,wikipedia infobox,https://en.wikipedia.org/wiki/Mashrafe_Mortaza
+e1b9f3a9,BJ Dwarshuis,26,LA fast-medium,Left-arm [[fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Ben_Dwarshuis
+fdf7491e,IC Porel,26,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Ishan_Porel
+0bf15e52,Harmeet Singh,25,LA orthodox,Slow left-arm orthodox,wikipedia infobox,https://en.wikipedia.org/wiki/Harmeet_Singh_(American_cricketer)
+0164b064,MG Neser,25,RA fast-medium,Right-arm [[fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Michael_Neser
+2e9fdf9b,DAJ Bracewell,25,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Doug_Bracewell
+5b16a806,A Dananjaya,25,legbreak,Right-arm [[off break]]<br />Right-arm [[leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Akila_Dananjaya
+b69e69ed,AA Noffke,25,RA fast-medium,Right-arm fast-medium,wikipedia infobox,https://en.wikipedia.org/wiki/Ashley_Noffke
+b822e99c,NB Singh,25,RA fast,Right-arm fast,wikipedia infobox,https://en.wikipedia.org/wiki/Nathu_Singh_(cricketer)
+caa89a48,SS Sarkar,25,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Sourav_Sarkar
+266849c1,R Goyal,24,LA orthodox,[[Left-arm unorthodox spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Raghav_Goyal
+441c72ae,P Ray Barman,24,legbreak,[[Leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Prayas_Ray_Barman
+611926bc,GR Napier,24,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Graham_Napier
+b51f72a5,SS Agarwal,24,legbreak,Legbreak googly,wikipedia infobox,https://en.wikipedia.org/wiki/Shubham_Agarwal
+d4d929b0,V Kaverappa,24,RA fast-medium,Right-arm [[Pace bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Vidwath_Kaverappa
+b0482a1d,Tilak Varma,23,offbreak,Right-arm [[off-break]],wikipedia infobox,https://en.wikipedia.org/wiki/Tilak_Varma
+8998a68f,Sumit Kumar,22,RA fast-medium,Right arm medium fast,wikipedia infobox,https://en.wikipedia.org/wiki/Sumit_Kumar_(Haryana_cricketer)
+1b7b0fa7,Vivrant Sharma,21,legbreak,[[Googly|Leg-Break Googly]],wikipedia infobox,https://en.wikipedia.org/wiki/Vivrant_Sharma
+650d5e49,R Powell,21,RA fast-medium,Right-arm [[Fast bowling|medium-fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Rovman_Powell
+99258814,Gurnoor Brar,21,RA fast,Right-Arm [[Pace bowling|fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Gurnoor_Brar
+c28e9f12,Tejas Baroka,21,legbreak,[[Leg break]] [[googly]],wikipedia infobox,https://en.wikipedia.org/wiki/Tejas_Baroka
+60500956,RV Patel,20,RA medium,Right arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Ripal_Patel
+1cb14aa4,CJ Dala,19,RA medium,Right–arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Junior_Dala
+86ae8ef2,MB Parmar,19,unknown,,,
+970ddd24,Suryansh Shedge,19,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Suryansh_Shedge
+d3611425,LI Meriwala,19,LA fast-medium,Left-arm [[fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Lukman_Meriwala
+ee3dfa89,Sunny Gupta,19,offbreak,Right-arm offbreak,wikipedia infobox,https://en.wikipedia.org/wiki/Sunny_Gupta
+67af6f81,RW Price,18,LA orthodox,[[Left arm orthodox spin|Slow left arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Ray_Price_(cricketer)
+b720a5d6,DB Ravi Teja,18,legbreak,Right-arm leg spin,wikipedia infobox,https://en.wikipedia.org/wiki/Dwaraka_Ravi_Teja
+1a156c88,DJM Short,18,LA orthodox,[[Left-arm unorthodox spin]],wikipedia infobox,https://en.wikipedia.org/wiki/D%27Arcy_Short
+249abedf,Jalaj S Saxena,18,offbreak,Right arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Jalaj_Saxena
+2503e881,A Nel,18,RA fast-medium,Right–arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Andr%C3%A9_Nel
+39f82db3,DJ Harris,18,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Daniel_Harris_(cricketer)
+6042bf26,NJ Rimmington,18,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Nathan_Rimmington
+64a4c383,S Sriram,18,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Sridharan_Sriram
+7dcb9bc9,M Shahrukh Khan,18,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Shahrukh_Khan_(cricketer)
+89f64c19,LMP Simmons,18,RA fast-medium,[[Types of bowlers in cricket|Right-arm fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Lendl_Simmons
+d027ba9f,KS Williamson,18,offbreak,Right-arm [[off-break]],wikipedia infobox,https://en.wikipedia.org/wiki/Kane_Williamson
+f0af99a7,D Ferreira,18,offbreak,Right-arm [[Off spin|off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Donovan_Ferreira
+dee07622,RS Ghosh,18,unknown,,,
+19b9f399,CJ Green,17,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Chris_Green_(cricketer)
+cfad138c,CK Kapugedera,17,RA medium,Right arm [[fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Chamara_Kapugedera
+d1a60072,N Wadhera,17,legbreak,Right-arm [[Leg spin|Legbreak]],wikipedia infobox,https://en.wikipedia.org/wiki/Nehal_Wadhera
+90edaaa9,S Rana,16,RA fast-medium,Right arm [[fast medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Sachin_Rana
+fb24e76c,Monu Kumar,16,RA medium,Right arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Monu_Kumar
+888e32bf,Abdur Razzak,14,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Abdur_Razzak_(cricketer)
+33ffc3dd,R Sanjay Yadav,14,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Sanjay_Yadav_(cricketer)
+16605a1b,AA Kazi,13,LA orthodox,Slow left-arm orthodox,wikipedia infobox,https://en.wikipedia.org/wiki/Abrar_Kazi
+756389bd,S Vidyut,13,LA orthodox,[[Left-arm orthodox spin|Slow Left arm Orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Vidyut_Sivaramakrishnan
+ade90de7,S Midhun,13,legbreak,Legbreak googly,wikipedia infobox,https://en.wikipedia.org/wiki/Sudhesan_Midhun
+b61a3e1a,LRPL Taylor,13,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Ross_Taylor
+21ac077a,RR Bose,12,RA fast-medium,Right-arm fast-medium,wikipedia infobox,https://en.wikipedia.org/wiki/Ranadeb_Bose
+7d3720ba,RR Bhatkal,12,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Raju_Bhatkal
+a343262c,JE Root,12,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Joe_Root
+af2c687b,C Munro,12,RA fast-medium,Right-arm [[Fast bowling|medium fast]],wikipedia infobox,https://en.wikipedia.org/wiki/Colin_Munro
+ba5e1069,R Ravindra,12,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Rachin_Ravindra
+c15e2193,FY Fazal,12,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Faiz_Fazal
+c3a96caf,Mandeep Singh,12,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Mandeep_Singh
+d621b427,Musheer Khan,12,LA orthodox,[[Left-arm orthodox spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Musheer_Khan
+e148e6bd,PR Veer,12,LA orthodox,[[Left-arm orthodox spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Prashant_Veer
+51ec3919,T Vijay,12,unknown,,,
+9a5f2863,Mohit Rathee,12,unknown,,,
+dc9dd038,Sachin Baby,10,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Sachin_Baby
+0af3426f,SS Mundhe,7,RA fast-medium,Right-arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Shrikant_Mundhe
+27af6414,BJ Rohrer,7,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Ben_Rohrer
+d872f52a,LA Carseldine,7,LA medium,Left-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Lee_Carseldine
+1be70c88,LPC Silva,6,legbreak,Right-arm [[leg-spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Chamara_Silva
+9ff100a6,RS Gavaskar,6,LA orthodox,[[Slow left-arm orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Rohan_Gavaskar
+271f83cd,SA Yadav,6,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Suryakumar_Yadav
+29e95537,AM Rahane,6,offbreak,Right-arm [[off spin]],wikipedia infobox,https://en.wikipedia.org/wiki/Ajinkya_Rahane
+3355b542,F du Plessis,6,legbreak,Right-arm [[leg-break]],wikipedia infobox,https://en.wikipedia.org/wiki/Faf_du_Plessis
+378daa89,Aman Hakim Khan,6,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Aman_Hakim_Khan
+5451a2c1,B Chipli,6,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Bharat_Chipli
+62175638,Karim Janat,6,RA fast-medium,Right-arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Karim_Janat
+77255a9e,RA Tripathi,6,RA medium,Right-arm [[Fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Rahul_Tripathi
+798934ea,C Ganapathy,6,RA medium,Right-arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Chandrasekar_Ganapathy
+85ec8e33,SS Iyer,6,legbreak,Right-arm [[leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Shreyas_Iyer
+943fd425,I Malhotra,6,RA fast-medium,Right-arm medium-fast,wikipedia infobox,https://en.wikipedia.org/wiki/Ishan_Malhotra
+9f77963a,Gulbadin Naib,6,RA fast-medium,Right-arm [[Fast bowling|fast-medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Gulbadin_Naib
+bae11797,Y Gnaneswara Rao,6,RA medium,Right arm medium,wikipedia infobox,https://en.wikipedia.org/wiki/Gnaneswara_Rao_(cricketer)
+c96f6ac5,PWA Mulder,6,RA medium,Right-arm [[fast bowling|medium]],wikipedia infobox,https://en.wikipedia.org/wiki/Wiaan_Mulder
+ddb00822,P Prasanth,6,LA orthodox,[[Fast bowling|Slow Left-Arm Orthodox]],wikipedia infobox,https://en.wikipedia.org/wiki/Padmanabhan_Prasanth
+f1f99156,TH David,6,offbreak,Right-arm [[off break]],wikipedia infobox,https://en.wikipedia.org/wiki/Tim_David
+7c390b03,RA Shaikh,6,unknown,,,
+844e79d1,D Brevis,3,legbreak,Right-arm [[leg-break]],wikipedia infobox,https://en.wikipedia.org/wiki/Dewald_Brevis
+30a45b23,SPD Smith,2,legbreak,Right-arm [[leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Steve_Smith_(cricketer)
+dcce6f09,DA Warner,2,legbreak,Right arm [[Leg spin|leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/David_Warner_(cricketer)
+f088b960,SN Khan,2,legbreak,[[Legbreak]],wikipedia infobox,https://en.wikipedia.org/wiki/Sarfaraz_Khan_(cricketer)
+1ac746c8,Atharva Taide,1,LA orthodox,Left-arm orthodox,wikipedia infobox,https://en.wikipedia.org/wiki/Atharva_Taide
+2b6e6dec,AC Gilchrist,1,unknown,,,
+6c19c6e5,YBK Jaiswal,1,legbreak,Right-arm [[leg break]],wikipedia infobox,https://en.wikipedia.org/wiki/Yashasvi_Jaiswal
+752f7486,Ishan Kishan,1,legbreak,"Leg break, Off-break",wikipedia infobox,https://en.wikipedia.org/wiki/Ishan_Kishan

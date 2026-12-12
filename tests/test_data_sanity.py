@@ -128,10 +128,13 @@ def test_player_spot_checks(balls):
         pytest.skip("spot_check.json not recorded")
     spot = json.loads(f.read_text())
     players = pd.read_parquet(ROOT / "data" / "players.parquet")["name"]
-    for s in spot["players"]:
+    asof = balls[balls.date <= "2026-05-31"]
+    for s in (s for s in spot["players"] if s["verified"]):
         pid = players[players == s["cricsheet_name"]].index[0]
         if s["stat"] == "runs":
-            ours = balls.loc[balls.batter_id == pid, "runs_batter"].sum()
+            ours = asof.loc[asof.batter_id == pid, "runs_batter"].sum()
+        elif s["stat"] == "faced":
+            ours = asof.loc[asof.batter_id == pid, "faced"].sum()
         else:
-            ours = balls.loc[balls.bowler_id == pid, "bowler_wicket"].sum()
+            ours = asof.loc[asof.bowler_id == pid, "bowler_wicket"].sum()
         assert abs(ours - s["public"]) <= max(5, 0.02 * s["public"]), (s, ours)

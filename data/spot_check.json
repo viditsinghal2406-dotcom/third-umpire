@@ -1,0 +1,15 @@
+{
+  "note": "Public figures vs our table, matches up to 2026-05-31. Only entries with verified=true are asserted in tests. Unverified ones come from search-result snippets whose pages were not opened.",
+  "players": [
+    {"cricsheet_name": "V Kohli", "stat": "runs", "public": 9336, "verified": true,
+     "source": "https://en.wikipedia.org/wiki/List_of_Indian_Premier_League_records_and_statistics", "as_of": "2026-05-31"},
+    {"cricsheet_name": "RG Sharma", "stat": "runs", "public": 7329, "verified": true,
+     "source": "https://en.wikipedia.org/wiki/List_of_Indian_Premier_League_records_and_statistics", "as_of": "2026-05-31"},
+    {"cricsheet_name": "MS Dhoni", "stat": "faced", "public": 3957, "verified": false,
+     "source": "search snippet, page not opened", "as_of": "undated"},
+    {"cricsheet_name": "JJ Bumrah", "stat": "wickets", "public": 187, "verified": false,
+     "source": "search snippet (Daily Jagran), page not opened", "as_of": "undated"},
+    {"cricsheet_name": "Rashid Khan", "stat": "wickets", "public": 179, "verified": false,
+     "source": "search snippet (myKhel), page not opened", "as_of": "undated"}
+  ]
+}
