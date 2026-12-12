@@ -9,6 +9,7 @@ is the gate.
 """
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 import numpy as np
 import pandas as pd
@@ -67,10 +68,14 @@ def run(b):
     over = over[over.legal >= 4]  # an over cut short by an injury or the end of the innings is not comparable
     g, level, tau2, sig = score_bowlers(over)
     names = pd.read_parquet(C.DATA / "players.parquet")["name"]
+    # full names for prose, taken from the Wikipedia article each style came from
+    src = pd.read_csv(C.DATA / "styles.csv", dtype=str).dropna(subset=["source_url"])
+    src = src[src.source_url.str.contains("wikipedia.org/wiki/")]
+    full = {r.bowler_id: unquote(r.source_url.rsplit("/", 1)[-1]).replace("_", " ").split(" (")[0] for r in src.itertuples()}
     rows = []
     for bid, r in g.sort_values("mean").iterrows():
         series = over[over.bowler_id == bid].sort_values(["match_id", "innings", "over"]).runs.tolist()
-        rows.append({"id": bid, "name": names.get(bid, bid), "overs": int(r.overs), "balls": int(r.legal),
+        rows.append({"id": bid, "name": names.get(bid, bid), "full": full.get(bid, names.get(bid, bid)), "overs": int(r.overs), "balls": int(r.legal),
                      "econ": float(r.runs / r.legal * 6), "mean": float(r["mean"]), "shrunk": float(r.shrunk),
                      "lo": float(r.lo), "hi": float(r.hi), "lo90": float(r.lo90), "hi90": float(r.hi90), "p": float(r.p),
                      "verdict": r.verdict, "series": series[-60:]})

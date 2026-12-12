@@ -69,8 +69,10 @@ def odds_ratio(theta, p):
 
 
 def finish_dismissals(g):
-    sig = stats.benjamini_hochberg(g.pval.values, Q)
-    level = stats.fcr_level(len(g), int(sig.sum()), Q)
+    ok = (g.balls >= MIN_STYLE_BALLS).values
+    sig = np.zeros(len(g), bool)
+    sig[ok] = stats.benjamini_hochberg(g.pval.values[ok], Q)
+    level = stats.fcr_level(int(ok.sum()), int(sig.sum()), Q)
     g["sig"] = sig
     def cp(level_):
         a = (1 - level_) / 2
@@ -130,8 +132,10 @@ def scoring_table(f, own, keep):
         rows.append(out[["batter_id", "style_group", "balls", "y", "v", "dof"]])
     t = pd.concat(rows, ignore_index=True)
     t["pval"] = 2 * sps.t.sf(np.abs(t.y) / np.sqrt(t.v), t.dof)
-    sig = stats.benjamini_hochberg(t.pval.values, Q)
-    level = stats.fcr_level(len(t), int(sig.sum()), Q)
+    ok = (t.balls >= MIN_STYLE_BALLS).values
+    sig = np.zeros(len(t), bool)
+    sig[ok] = stats.benjamini_hochberg(t.pval.values[ok], Q)
+    level = stats.fcr_level(int(ok.sum()), int(sig.sum()), Q)
     z = sps.t.ppf(0.5 + level / 2, t.dof)
     z90 = sps.t.ppf(0.95, t.dof)
     t["lo90"], t["hi90"] = t.y - z90 * np.sqrt(t.v), t.y + z90 * np.sqrt(t.v)
@@ -164,10 +168,10 @@ def run(b, names):
         e["styles"][r.style_group] = row
     summary = {k: int(v) for k, v in g.verdict.value_counts().items()}
     summary_sr = {k: int(v) for k, v in t.verdict.value_counts().items()}
-    return {"batters": batters, "kappa": kappas, "level_d": level_d, "level_s": level_s, "tests": len(g),
+    return {"batters": batters, "kappa": kappas, "level_d": level_d, "level_s": level_s, "tests": len(g), "testable": int((g.balls >= MIN_STYLE_BALLS).sum()),
             "summary": summary, "summary_scoring": summary_sr, "groups": C.GROUPS,
             "min_d": MIN_D, "min_balls": MIN_BALLS, "min_style_balls": MIN_STYLE_BALLS,
-            "kappa_at_cap": [s for s, k in kappas.items() if k > 9e6]}
+            "kappa_at_cap": [s for s, k in kappas.items() if k > 1e6]}
 
 
 if __name__ == "__main__":

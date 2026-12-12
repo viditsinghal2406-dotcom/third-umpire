@@ -73,6 +73,8 @@ def run(matches):
         r["lo"], r["hi"] = r["excess"] - z * r["se"], r["excess"] + z * r["se"]
         r["lo90"], r["hi90"] = r["excess"] - 1.645 * r["se"], r["excess"] + 1.645 * r["se"]
         r["sig"] = bool(s)
+        if r["forced_excess"] is not None:
+            r["forced_lo"], r["forced_hi"] = r["forced_excess"] - z * r["forced_se"], r["forced_excess"] + z * r["forced_se"]
         r["verdict"] = stats.verdict(r["excess"], r["lo"], r["hi"], r["matches"] * 12, MIN_MATCHES * 12, MEANINGFUL, bool(s))
     rows.sort(key=lambda r: -r["excess"])
     return {"venues": rows, "tests": len(rows), "passed_bh": int(sig.sum()), "level": level,

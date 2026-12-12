@@ -89,6 +89,9 @@ def main():
     known = styles[styles["style"] != "unknown"]
     share = fb.runs_batter.clip(upper=6).value_counts(normalize=True)
     meta = {
+        # order: runs, dismissals, boundaries, dots
+        "deff": {"bat": design_effects(fb, "batter_id", ["runs_batter", "out_b", "boundary", "dot_batter"]),
+                 "bowl": design_effects(b[b.legal], "bowler_id", ["runs_bowler", "bowler_wicket", "boundary", "dot_bowler"])},
         "run_dist": [[int(k), round(float(v), 5)] for k, v in share.sort_index().items()],
         "dims": {"phase": C.PHASES, "style": group_levels, "hand": HANDS, "wickets": C.WICKET_BANDS,
                  "context": C.CONTEXTS, "seasons": C.SEASON_BANDS, "venues": venues},
@@ -101,6 +104,22 @@ def main():
     C.write_json("meta.json", meta)
     pairs(b, names)
     print(len(players), "players", len(meta["players"]))
+
+
+def design_effects(f, who, cols):
+    """How much wider a range should be because balls come in innings bunches: median over heavy players
+    of (innings-clustered variance / independent-ball variance), never below 1."""
+    out = []
+    heavy = f.groupby(who).size()
+    f = f[f[who].isin(heavy[heavy >= 1000].index)]
+    for col in cols:
+        inn = f.groupby([who, "match_id"])[col].agg(["sum", "size"]).reset_index()
+        rate = f.groupby(who)[col].mean()
+        inn["u"] = (inn["sum"] - inn[who].map(rate) * inn["size"]) ** 2
+        clustered = inn.groupby(who).u.sum() / heavy[rate.index] ** 2
+        independent = f.groupby(who)[col].var() / heavy[rate.index]
+        out.append(round(float(max(1.0, (clustered / independent).median())), 3))
+    return out
 
 
 def allg_sum(g, cols, met):
