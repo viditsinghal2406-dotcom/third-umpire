@@ -78,8 +78,8 @@ def run(b, matches, innings):
 
 if __name__ == "__main__":
     b = C.load()
-    matches = pd.read_parquet(C.DATA / "matches.parquet")
-    innings = pd.read_parquet(C.DATA / "innings.parquet")
+    matches = pd.read_parquet(C.BUILD / "matches.parquet")
+    innings = pd.read_parquet(C.BUILD / "innings.parquet")
     out = run(b, matches, innings)
     C.write_json("h7_impact_player.json", out)
     for c in ("first", "second", "sixes_per_match"):

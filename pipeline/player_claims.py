@@ -1,9 +1,8 @@
 """Put each claim that is about a player to every player with enough balls.
 
 Reads the case-file results for bowling styles, death overs and chasing, and runs a per-player version of the
-boundary test. Anyone can be looked up, so every test is corrected across all the players it was run on.
-Effects are oriented so that positive means "the claim holds for this player". For the nineties and dot balls
-no player has faced enough deliveries to test, so only the record is written out.
+boundary, nineties and dot-ball tests. Anyone can be looked up, so every test is corrected across all the
+players it was run on. Effects are oriented so that positive means "the claim holds for this player".
 """
 import json
 import sys
@@ -12,11 +11,14 @@ from urllib.parse import unquote
 
 import numpy as np
 import pandas as pd
+import statsmodels.api as sm
 from scipy import stats as sps
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "hypotheses"))
 import common as C  # noqa: E402
+import contrast as K  # noqa: E402
+import formats  # noqa: E402
 import stats  # noqa: E402
 import h1_matchups as H1  # noqa: E402
 import h2_nineties as H2  # noqa: E402
@@ -25,8 +27,11 @@ import h4_dot_pressure as H4  # noqa: E402
 import h6_chasing as H6  # noqa: E402
 
 Q = 0.10
-MEAN = {"matchup_out": np.log(1.5), "matchup_sr": np.log(1.15), "boundary": 0.02, "death": 0.5, "chase": np.log(1.15)}
-MIN_DEATH_BALLS = 150
+MEAN = {"matchup_out": np.log(1.5), "matchup_sr": np.log(1.15), "boundary": formats.F["boundary"], "death": 0.5,
+        "chase": np.log(1.15), "nineties_out": np.log(1.25), "nineties_sr": np.log(1.10), "dots": np.log(1.15)}
+MIN_EXPECTED = 3  # expected dismissals a player needs in the situation before a test is run
+MIN_EXPECTED_AFTER_DOTS = 5
+MIN_DEATH_BALLS = formats.F.get("death_min", 150)
 MIN_90S = 60  # balls in the nineties one batter would need; the same bar as for one bowling style
 BOUNDARY_MIN_PAIRS = 20
 
@@ -72,24 +77,104 @@ def boundaries(f, reps=5000, seed=17):
     return res, pairs, {k: int(v) for k, v in balls.items()}
 
 
-# ---- nineties and dot balls: no player has faced enough to test, so only the record is kept ----
+# ---- conditional binomial: how many of a player's dismissals fell in the situation the claim is about ----
 
-def nineties_records(b):
-    """Per batter: [balls, outs, runs] faced while on 90-99, and the same while on 70-89."""
-    f = H2.prepare(b)
+def share_tests(t, meaningful):
+    """t: columns d (dismissals in the situation), D (all dismissals compared), p (expected share). Index = player."""
+    if t.empty:
+        return {}
+    p = t.p.clip(1e-6, 1 - 1e-6).values
+    pv = [sps.binomtest(int(d), int(D), q).pvalue if D else 1.0 for d, D, q in zip(t.d, t.D, p)]
+    sig, level = gate(pv)
+    a = (1 - level) / 2
     out = {}
-    for key, mask in (("in90", f.band == 90), ("before", f.band.isin([70, 80]))):
-        g = f[mask].groupby("batter_id").agg(n=("out", "size"), o=("out", "sum"), r=("runs_batter", "sum"))
-        for pid, r in g.iterrows():
-            out.setdefault(pid, {})[key] = [int(r.n), int(r.o), int(r.r)]
+    for (pid, r), q, p_, s in zip(t.iterrows(), p, pv, sig):
+        d, D = int(r.d), int(r.D)
+        lo = 0.0 if d == 0 else sps.beta.ppf(a, d, D - d + 1)
+        hi = 1.0 if d == D else sps.beta.ppf(1 - a, d + 1, D - d)
+        ratio = lambda x: float(np.clip(H1.odds_ratio(x, q), -6, 6))
+        out[pid] = test(ratio(d / D if D else q), ratio(lo), ratio(hi), meaningful, bool(s),
+                        d=d, D=D, exp=round(float(q * D), 2), p=r4(p_))
     return out
 
 
-def dot_records(f, who):
-    """Per player: [balls, wickets] straight after six or more dots, and over all balls."""
-    g = f.assign(n6=(f.streak >= 6).astype(int), w6=f.y.where(f.streak >= 6, 0)).groupby(who).agg(
-        n6=("n6", "sum"), w6=("w6", "sum"), n=("y", "size"), w=("y", "sum"))
-    return {pid: {"after": [int(r.n6), int(r.w6)], "all": [int(r.n), int(r.w)]} for pid, r in g.iterrows()}
+# ---- nineties ----
+
+def nineties_frame(b):
+    f = H2.prepare(b)
+    return f[f.band.isin([70, 80, 90])].reset_index(drop=True)
+
+
+def reference_rates(f):
+    """League rate per ball from scores 70-89 in the same kind of situation, leaving the batter's balls out."""
+    ref = f[f.band < 90]
+    tot = ref.groupby("stratum").agg(o=("out", "sum"), r=("runs_batter", "sum"), n=("out", "size"))
+    own = ref.groupby(["batter_id", "stratum"]).agg(o=("out", "sum"), r=("runs_batter", "sum"), n=("out", "size"))
+    j = f[["batter_id", "stratum"]].join(tot, on="stratum")
+    j = j.join(own, on=["batter_id", "stratum"], rsuffix="_own").fillna({"o_own": 0, "r_own": 0, "n_own": 0})
+    n = (j.n - j.n_own).where(j.n > j.n_own)
+    return (j.o - j.o_own) / n, (j.r - j.r_own) / n
+
+
+def nineties_tests(f):
+    """Per batter: out more often, or slower, in the nineties than his own 70-89 balls would predict."""
+    f = f.copy()
+    f["e_out"], f["exp_rate"] = reference_rates(f)
+    f = f.dropna(subset=["e_out"])
+    f["in90"] = f.band == 90
+    g = f.assign(E90=np.where(f.in90, f.e_out, 0.0), E=f.e_out, d=np.where(f.in90, f.out, 0), D=f.out,
+                 n90=f.in90.astype(int)).groupby("batter_id")[["E90", "E", "d", "D", "n90"]].sum()
+    g = g[(g.E > g.E90) & (g.E90 > 0)]
+    g["p"] = g.E90 / g.E
+    out_tests = share_tests(g[(g.n90 >= MIN_90S) & (g.D * g.p >= MIN_EXPECTED)][["d", "D", "p"]], MEAN["nineties_out"])
+
+    sr_tests = {}
+    t = K.contrast(f, f.in90, ~f.in90, min_each=MIN_90S)
+    t = t[t.v > 0]
+    if len(t):
+        pv = 2 * sps.t.sf(np.abs(t.y) / np.sqrt(t.v), t.dof)
+        sig, level = gate(pv)
+        z = sps.t.ppf(0.5 + level / 2, t.dof)
+        for (pid, r), s, zz, p_ in zip(t.iterrows(), sig, z, pv):
+            half = zz * np.sqrt(r.v)
+            sr_tests[pid] = test(-r.y, -r.y - half, -r.y + half, MEAN["nineties_sr"], bool(s), na=int(r.na), p=r4(p_))
+    return out_tests, sr_tests
+
+
+def nineties_records(b):
+    """Per batter: [balls, outs, runs] faced while on 90-99."""
+    f = H2.prepare(b)
+    g = f[f.band == 90].groupby("batter_id").agg(n=("out", "size"), o=("out", "sum"), r=("runs_batter", "sum"))
+    return {pid: [int(r.n), int(r.o), int(r.r)] for pid, r in g.iterrows()}
+
+
+# ---- dot balls build pressure ----
+
+LONG = H4.BINS[-1][1]  # how many dots in a row count as a long run in this format
+
+
+def dots_frame(b):
+    """Balls with each batter's and bowler's own run of dots, and the chance of a wicket from everything else."""
+    f = H4.prepare(b)
+    for who, col in (("batter_id", "own_bat"), ("bowler_id", "own_bowl")):
+        order = f.sort_values(["match_id", "innings", who], kind="stable").index
+        key = (f.match_id + "-" + f.innings.astype(str) + "-" + f[who]).loc[order].values
+        f.loc[order, col] = H4.streak_before(f.runs_total.loc[order].values, key)
+    X = H4.design(f, [])
+    f["p"] = (stats.light_logit(f.y.values, X).fittedvalues if len(f) > stats.LARGE
+              else sm.GLM(f.y, X, family=sm.families.Binomial()).fit().fittedvalues)
+    return f
+
+
+def dot_tests(f, who):
+    after = f["own_bat" if who == "batter_id" else "own_bowl"] >= LONG
+    g = f.assign(d=np.where(after, f.y, 0), E6=np.where(after, f.p, 0.0), D=f.y, E=f.p,
+                 n6=after.astype(int)).groupby(who)[["d", "E6", "D", "E", "n6", ]].sum()
+    wk = f.assign(w=f.y.where(after, 0)).groupby(who).w.sum()
+    ok = g[(g.E6 >= MIN_EXPECTED_AFTER_DOTS) & (g.E > g.E6)]
+    res = share_tests(ok.assign(p=ok.E6 / ok.E)[["d", "D", "p"]], MEAN["dots"])
+    records = {pid: [int(g.n6[pid]), int(wk[pid])] for pid in g.index}
+    return res, records
 
 
 # ---- results already computed for the case files ----
@@ -141,9 +226,9 @@ def build(b):
         total = sum(r["exp"] for r in mine.values())
         for s, r in mine.items():
             row = {"balls": r["balls"], "d": r["d"], "exp": round(h1[pid]["D"] * r["exp"] / total, 2)}
-            if r["balls"] >= H1.MIN_STYLE_BALLS:
+            if r["v"] != "not_enough":
                 row["out"] = from_interval(r["or"], r["lo"], r["hi"], passed(r["v"]), MEAN["matchup_out"])
-                if "sr" in r:
+            if "sr" in r and r["sr_v"] != "not_enough":
                     row["sr"] = from_interval(-r["sr"], -r["sr_hi"], -r["sr_lo"], passed(r["sr_v"]), MEAN["matchup_sr"])
             styles[s] = row
         n = have.loc[pid] if pid in have.index else None
@@ -151,49 +236,55 @@ def build(b):
 
     # 2. nineties
     nine = nineties_records(b)
+    out_t, sr_t = nineties_tests(nineties_frame(b))
     for pid in batter_ids:
-        put(pid, "2", nine.get(pid, {}))
+        put(pid, "2", {"in90": nine.get(pid), "out": out_t.get(pid), "sr": sr_t.get(pid)})
 
     # 3. boundaries
     res, pairs, balls = boundaries(H3.prepare(b))
     for pid in batter_ids:
         put(pid, "3", {"balls": balls.get(pid, 0), "after": pairs.get(pid, 0), "rate": res.get(pid)})
 
-    # 4. dot balls, for the batter facing them and the bowler at the other end
-    fd = H4.prepare(b)
-    for who, key in (("batter_id", "bat"), ("bowler_id", "bowl")):
-        for pid, rec in dot_records(fd, who).items():
-            players.setdefault(pid, {}).setdefault("4", {})[key] = rec
+    # 4. dot balls, for the batter facing them and the bowler delivering them
+    fd = dots_frame(b)
+    for who, key, ids in (("batter_id", "bat", batter_ids), ("bowler_id", "bowl", bowler_ids)):
+        res, records = dot_tests(fd, who)
+        for pid in ids:
+            players.setdefault(pid, {}).setdefault("4", {})[key] = {"after": records.get(pid, [0, 0]), "out": res.get(pid)}
 
     # 5. death overs
-    h5 = {r["id"]: r for r in read("h5_death_overs.json")["bowlers"]}
-    death = b[b.over >= 15]
-    over = death.groupby(["bowler_id", "match_id", "innings", "over"]).legal.sum()
-    death_balls = over[over >= 4].groupby("bowler_id").sum()
-    for pid in bowler_ids:
-        r = h5.get(pid)
-        t = None if r is None else from_interval(-r["mean"], -r["hi"], -r["lo"], passed(r["verdict"]), MEAN["death"],
-                                                 econ=r4(r["econ"]), overs=r["overs"])
-        put(pid, "5", {"balls": int(death_balls.get(pid, 0)), "runs": t})
+    if 5 in formats.F["cases"]:
+        h5 = {r["id"]: r for r in read("h5_death_overs.json")["bowlers"]}
+        death = b[b.over >= formats.F["death_from"]]
+        over = death.groupby(["bowler_id", "match_id", "innings", "over"]).legal.sum()
+        death_balls = over[over >= 4].groupby("bowler_id").sum()
+        for pid in bowler_ids:
+            r = h5.get(pid)
+            t = None if r is None else from_interval(-r["mean"], -r["hi"], -r["lo"], passed(r["verdict"]), MEAN["death"],
+                                                     econ=r4(r["econ"]), overs=r["overs"])
+            put(pid, "5", {"balls": int(death_balls.get(pid, 0)), "runs": t})
 
     # 6. chasing
-    h6 = {r["id"]: r for r in read("h6_chasing.json")["batters"]}
-    f6 = H6.prepare(b)
-    need = f6[f6.gap >= 2].groupby("batter_id").size()
-    easy = f6[f6.gap < 0].groupby("batter_id").size()
-    for pid in batter_ids:
-        r = h6.get(pid)
-        t = None if r is None else from_interval(-r["y"], -r["hi"], -r["lo"], passed(r["verdict"]), MEAN["chase"],
-                                                 balls=r["balls"])
-        put(pid, "6", {"behind": int(need.get(pid, 0)), "ahead": int(easy.get(pid, 0)), "sr": t})
+    if 6 in formats.F["cases"]:
+        h6 = {r["id"]: r for r in read("h6_chasing.json")["batters"]}
+        f6 = H6.prepare(b)
+        need = f6[f6.gap >= H6.SLIP].groupby("batter_id").size()
+        easy = f6[f6.gap < H6.EASY].groupby("batter_id").size()
+        for pid in batter_ids:
+            r = h6.get(pid)
+            t = None if r is None else from_interval(-r["y"], -r["hi"], -r["lo"], passed(r["verdict"]), MEAN["chase"],
+                                                     balls=r["balls"])
+            put(pid, "6", {"behind": int(need.get(pid, 0)), "ahead": int(easy.get(pid, 0)), "sr": t})
 
     full = full_names()
-    short = pd.read_parquet(C.DATA / "players.parquet")["name"]
+    short = pd.read_parquet(C.BUILD / "players.parquet")["name"]
     names = {pid: [short.get(pid, pid), full.get(pid)] for pid in players}
     return {"players": players, "names": names,
             "min": {"d": H1.MIN_D, "balls": H1.MIN_BALLS, "style_balls": H1.MIN_STYLE_BALLS, "nineties": MIN_90S,
                     "boundary_balls": H3.MIN_BALLS, "boundary_pairs": BOUNDARY_MIN_PAIRS,
-                    "death": MIN_DEATH_BALLS, "chase": H6.MIN_EACH},
+                    "death": MIN_DEATH_BALLS, "chase": H6.MIN_EACH, "expected": MIN_EXPECTED,
+                    "dots_expected": MIN_EXPECTED_AFTER_DOTS, "long_dots": LONG,
+                    "matchup_expected": H1.MIN_EXPECTED or 0},
             "tested": tested_counts(players), "styles": C.GROUPS,
             "meaningful": {k: r4(v) for k, v in MEAN.items()}}
 
@@ -203,7 +294,9 @@ def tested_counts(players):
     n = {}
     for p in players.values():
         rows = [("1_" + k, row.get(k)) for row in p.get("1", {}).get("styles", {}).values() for k in ("out", "sr")]
-        rows += [(f"{case}_{k}", p.get(case, {}).get(k)) for case, k in (("3", "rate"), ("5", "runs"), ("6", "sr"))]
+        rows += [(f"{case}_{k}", p.get(case, {}).get(k))
+                 for case, k in (("2", "out"), ("2", "sr"), ("3", "rate"), ("5", "runs"), ("6", "sr"))]
+        rows += [(f"4_{k}", p.get("4", {}).get(k, {}).get("out")) for k in ("bat", "bowl")]
         for key, t in rows:
             if t:
                 tally(n.setdefault(key, [0, 0, 0]), t)

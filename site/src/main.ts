@@ -6,6 +6,7 @@ import "@fontsource/newsreader/600.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/600.css";
 import "./style.css";
+import { FMT, FORMATS, inFormat } from "./format";
 import { load, type Meta } from "./data";
 import { home } from "./pages/home";
 import { explorer } from "./pages/explorer";
@@ -21,16 +22,18 @@ async function route() {
   const mine = ++turn;
   const [name, arg, claim] = location.hash.replace(/^#\//, "").split("/");
   document.body.dataset.route = name || "home";
+  document.querySelector(".formats")!.innerHTML = "Format: " + FORMATS.map(([id, label]) =>
+    `<a href="${inFormat(id, location.hash || "#/")}"${id === FMT ? ' aria-current="true"' : ""}>${label}</a>`).join(" ");
   const view = document.createElement("div");
   view.innerHTML = `<p class="loading">Rolling the tape…</p>`;
   page.replaceChildren(view);
   try {
     const meta = await load<Meta>("meta.json");
     document.getElementById("asof")!.textContent =
-      `${meta.matches.toLocaleString("en-US")} IPL matches, up to ${meta.last_date}.`;
+      `Showing ${meta.label}: ${meta.matches.toLocaleString("en-US")} matches, ${meta.first_date} to ${meta.last_date}.`;
     const make = name === "explorer" ? explorer(meta) : name === "h2h" ? h2h(meta)
       : name === "player" ? playerPage(meta, arg, claim)
-      : name === "case" ? casePage(Number(arg)) : name === "fooled" ? fooled(meta) : home(meta);
+      : name === "case" ? casePage(meta, Number(arg)) : name === "fooled" ? fooled(meta) : home(meta);
     const node = await make;
     if (mine !== turn) return;
     view.replaceChildren(node);

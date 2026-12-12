@@ -19,11 +19,14 @@ from scipy import stats as sps
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import common as C  # noqa: E402
+import formats  # noqa: E402
 import stats  # noqa: E402
 
 MIN_D = 15           # dismissals the batter must have (conditioned on, so not a selection on outcome of one style)
 MIN_BALLS = 300      # career balls faced against known styles
 MIN_STYLE_BALLS = 60  # below this a verdict is "not enough balls to say"
+# outside the IPL, sixty balls can mean a single expected dismissal, so the gate is on expected dismissals instead
+MIN_EXPECTED = formats.F.get("matchup_min_expected")
 MEANINGFUL = np.log(1.5)
 Q = 0.10
 
@@ -31,8 +34,10 @@ Q = 0.10
 def prepare(b):
     f = b[b.faced & (b.style_group != "unknown")].copy()
     f["out"] = (f.batter_out & f.bowler_wicket).astype(int)
-    f["bf_band"] = pd.cut(f.batter_faced_before, [-1, 9, 24, 10000], labels=["0-9", "10-24", "25+"]).astype(str)
+    f["bf_band"] = pd.cut(f.batter_faced_before, formats.F["bf_edges"], labels=formats.F["bf_labels"]).astype(str)
     f["cell"] = f.style_group + "|" + f.phase + "|" + f.bf_band
+    if formats.NAME != "ipl":  # pitches differ by part of the world and wear as a match goes on
+        f["cell"] += "|" + f.region + "|" + (f.innings > (1 if formats.LIMITED else 2)).astype(str)
     f["match_inn"] = f.match_id + "-" + f.innings.astype(str)
     return f
 
@@ -69,7 +74,8 @@ def odds_ratio(theta, p):
 
 
 def finish_dismissals(g):
-    ok = (g.balls >= MIN_STYLE_BALLS).values
+    n, need = (g.E, MIN_EXPECTED) if MIN_EXPECTED else (g.balls, MIN_STYLE_BALLS)
+    ok = (n >= need).values
     sig = np.zeros(len(g), bool)
     sig[ok] = stats.benjamini_hochberg(g.pval.values[ok], Q)
     level = stats.fcr_level(int(ok.sum()), int(sig.sum()), Q)
@@ -94,7 +100,7 @@ def finish_dismissals(g):
         post = [stats.beta_posterior(d, D, p, k)[0] for d, D, p in zip(grp.d, grp.D, grp.p)]
         shrunk[g.index.get_indexer(grp.index)] = odds_ratio(np.array(post), grp.p.values)
     g["lor_shrunk"] = np.clip(shrunk, -6, 6)
-    g["verdict"] = [stats.verdict(r.lor, r.lor_lo, r.lor_hi, r.balls, MIN_STYLE_BALLS, MEANINGFUL, r.sig)
+    g["verdict"] = [stats.case_verdict(r.lor, r.lor_lo, r.lor_hi, r.E if MIN_EXPECTED else r.balls, MIN_EXPECTED or MIN_STYLE_BALLS, MEANINGFUL, r.sig)
                     for r in g.itertuples()]
     return g, kappas, level
 
@@ -168,7 +174,8 @@ def run(b, names):
         e["styles"][r.style_group] = row
     summary = {k: int(v) for k, v in g.verdict.value_counts().items()}
     summary_sr = {k: int(v) for k, v in t.verdict.value_counts().items()}
-    return {"batters": batters, "kappa": kappas, "level_d": level_d, "level_s": level_s, "tests": len(g), "testable": int((g.balls >= MIN_STYLE_BALLS).sum()),
+    return {"batters": batters, "kappa": kappas, "level_d": level_d, "level_s": level_s, "tests": len(g), "testable": int(((g.E >= MIN_EXPECTED) if MIN_EXPECTED else (g.balls >= MIN_STYLE_BALLS)).sum()),
+            "min_expected": MIN_EXPECTED,
             "summary": summary, "summary_scoring": summary_sr, "groups": C.GROUPS,
             "min_d": MIN_D, "min_balls": MIN_BALLS, "min_style_balls": MIN_STYLE_BALLS,
             "kappa_at_cap": [s for s, k in kappas.items() if k > 1e6]}
@@ -176,7 +183,7 @@ def run(b, names):
 
 if __name__ == "__main__":
     b = C.load()
-    names = pd.read_parquet(C.DATA / "players.parquet")["name"]
+    names = pd.read_parquet(C.BUILD / "players.parquet")["name"]
     out = run(b, names)
     C.write_json("h1_matchups.json", out)
     print({k: out[k] for k in ("tests", "summary", "summary_scoring", "kappa", "level_d", "level_s")})

@@ -60,10 +60,10 @@ export async function explorer(meta: Meta): Promise<HTMLElement> {
     form.replaceChildren(
       select("Look at a", [["bat", "batter"], ["bowl", "bowler"]], state.role, (v) => { state.role = v; state.style = -1; state.id = ""; controls(); render(); }),
       picker<Player>("Player", list, me, (p) => { state.id = p.id; render(); }),
-      select("Phase", opts(["overs 1–6", "overs 7–15", "overs 16–20"], "any over"), String(state.phase), set("phase")),
+      select("Phase", opts(meta.format === "ipl" || meta.format === "t20i" ? ["overs 1–6", "overs 7–15", "overs 16–20"] : d.phase, "any over"), String(state.phase), set("phase")),
       select(bat ? "Facing" : "Bowling to", opts(bat ? d.style.slice(0, -1) : ["right-handers", "left-handers"], bat ? "any bowling" : "any batter"), String(state.style), set("style")),
       select("Wickets down", opts(d.wickets, "any"), String(state.wkt), set("wkt")),
-      select("Match situation", opts(["batting first", "chasing, under 8 an over needed", "chasing, 8 to 10 needed", "chasing, 10 to 12 needed", "chasing, 12 or more needed"], "any"), String(state.ctx), set("ctx")),
+      select("Match situation", opts(meta.format === "ipl" || meta.format === "t20i" ? ["batting first", "chasing, under 8 an over needed", "chasing, 8 to 10 needed", "chasing, 10 to 12 needed", "chasing, 12 or more needed"] : d.context, "any"), String(state.ctx), set("ctx")),
       select("From season", d.seasons.map((s, i) => [String(i), s]), String(state.from), set("from")),
       select("To season", d.seasons.map((s, i) => [String(i), s]), String(state.to), set("to")),
       select("Or one ground", opts(d.venues, "all grounds"), String(state.venue), set("venue")),

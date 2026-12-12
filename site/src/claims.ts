@@ -92,7 +92,7 @@ export function matchup(name: string, c: any, min: PlayerClaims["min"], type: st
   }
   const tested = rows.filter(([, r]) => r.out);
   if (!tested.length)
-    return untested(`${name} has faced ${rows.map(([k, r]) => `${r.balls} balls of ${KIND[k] ?? spoken}`).join(" and ")}. It takes ${min.style_balls} against one kind to say anything.`);
+    return untested(`${name} has faced ${rows.map(([k, r]) => `${r.balls} balls of ${KIND[k] ?? spoken}`).join(" and ")}. It takes ${min.matchup_expected ? `about ${min.matchup_expected} expected dismissals` : `${min.style_balls} balls`} against one kind to say anything.`);
   const measures: Measure[] = [];
   for (const [k, row] of tested) {
     const kind = KIND[k] ?? spoken;
@@ -122,11 +122,22 @@ export function matchup(name: string, c: any, min: PlayerClaims["min"], type: st
 
 export function nineties(name: string, c: any, min: PlayerClaims["min"]): Reading {
   if (!c) return absent(name, "batted");
-  const r: number[] | undefined = c.in90;
-  return untested(
-    `${name} has faced ${r?.[0] ?? 0} balls in the nineties. A fair test needs at least ${min.nineties}, and no batter in this data has that many, so there is no call.`,
-    r ? [{ title: "Record from 90 to 99", v: "not_enough", text: `${r[2]} runs off ${r[0]} balls, out ${r[1]} ${r[1] === 1 ? "time" : "times"}. Not adjusted for when those balls came, and too few to compare with anything.` }] : [],
-  );
+  const r: number[] | null = c.in90;
+  const record: Measure[] = r ? [{ title: "Record from 90 to 99", v: "not_enough", text: `${r[2]} runs off ${r[0]} balls, out ${r[1]} ${r[1] === 1 ? "time" : "times"}. Not adjusted for when those balls came.` }] : [];
+  if (!c.out && !c.sr)
+    return untested(`${name} has faced ${r?.[0] ?? 0} balls in the nineties. A test needs ${min.nineties} or more (and, for getting out, about ${min.expected} expected dismissals there), so there is no call.`, record);
+  const measures: Measure[] = [];
+  if (c.out) measures.push({
+    title: "Getting out in the nineties", v: c.out.v,
+    text: `Of ${c.out.D} dismissals between 70 and 99, ${c.out.d} came in the nineties. This batter's 70 to 89 record would predict about ${num(c.out.exp)}.`,
+    chart: { est: c.out.est, lo: c.out.lo, hi: c.out.hi, fmt: times, axis: "odds of being out in the nineties, against expected", bar: "nineties_out" },
+  });
+  if (c.sr) measures.push({
+    title: "Scoring in the nineties", v: c.sr.v,
+    text: `Scoring in the nineties is ${slowerBy(c.sr.est)} than this batter's own 70 to 89 rate, allowing for when the balls came.`,
+    chart: { est: c.sr.est, lo: c.sr.lo, hi: c.sr.hi, fmt: slowerPct, axis: "percent slower in the nineties", bar: "nineties_sr" },
+  });
+  return reading(name, [...measures, ...record], [c.out, c.sr]);
 }
 
 export function boundary(name: string, c: any, min: PlayerClaims["min"]): Reading {
@@ -141,15 +152,27 @@ export function boundary(name: string, c: any, min: PlayerClaims["min"]): Readin
   }], [r]);
 }
 
-export function dots(name: string, c: any): Reading {
-  const line = (title: string, verb: string, r: { after: number[] } | undefined): Measure[] => r ? [{
-    title, v: "not_enough",
-    text: `Straight after six or more dot balls (by either batter), ${verb} ${r.after[1]} ${r.after[1] === 1 ? "time" : "times"} in ${r.after[0]} balls. Run-outs are not counted. Too few to say what is normal for one player.`,
-  }] : [];
-  return untested(
-    `Six dots in a row is rare, so one player never builds up enough of these balls to test. There is no call.`,
-    [...line("Batting record", `${name} was out`, c?.bat), ...line("Bowling record", `${name} took a wicket`, c?.bowl)],
-  );
+export function dots(name: string, c: any, min: PlayerClaims["min"]): Reading {
+  const long = min.long_dots;
+  const sides = [["Batting", "was out", c?.bat], ["Bowling", "took a wicket", c?.bowl]] as const;
+  const measures: Measure[] = [];
+  const tests: Test[] = [];
+  for (const [title, verb, side] of sides) {
+    if (!side || !side.after[0]) continue;
+    const [balls, w] = side.after;
+    const r: Test | null = side.out;
+    const times_ = `${w} ${w === 1 ? "time" : "times"} in ${balls} balls`;
+    measures.push({
+      title, v: r ? r.v : "not_enough",
+      text: `Straight after ${long} or more dot balls of their own, ${name} ${verb} ${times_}.` +
+        (r ? ` Of ${r.D} such wickets in all, about ${num(r.exp)} would be expected there if the dots made no difference.` : ` Too few to test.`),
+      ...(r ? { chart: { est: r.est, lo: r.lo, hi: r.hi, fmt: times, axis: "odds of a wicket after the dots, against expected", bar: "dots" } } : {}),
+    });
+    if (r) tests.push(r);
+  }
+  if (!tests.length)
+    return untested(`${long} dot balls in a row is rare enough that ${name} does not have the ${min.dots_expected} expected wickets after one that a test needs. There is no call.`, measures);
+  return reading(name, measures, tests);
 }
 
 export function death(name: string, c: any, min: PlayerClaims["min"]): Reading {

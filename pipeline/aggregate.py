@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 import common as C
+import formats
 import stats
 
 BAT_COLS = ["phase", "style_group", "wkt_band", "context", "season_band"]
@@ -47,7 +48,7 @@ def main():
     b["rb2"] = b["runs_bowler"] ** 2
     b["out_b"] = b["batter_out"] & b["bowler_wicket"]
     fb = b[b.faced]  # balls the batter faced (wides excluded)
-    names = pd.read_parquet(C.DATA / "players.parquet")["name"]
+    names = pd.read_parquet(C.BUILD / "players.parquet")["name"]
     group_levels = C.GROUPS + ["unknown"]
     bat_levels = [C.PHASES, group_levels, C.WICKET_BANDS, C.CONTEXTS, C.SEASON_BANDS]
     bowl_levels = [C.PHASES, HANDS, C.WICKET_BANDS, C.CONTEXTS, C.SEASON_BANDS]
@@ -85,7 +86,10 @@ def main():
     lvw = bowl_v.groupby(["venue", "season_band"])[metric_b].sum().reset_index().astype(int).values.tolist()
     C.write_json("league.json", {"bat": league_bat, "bowl": league_bowl, "bat_v": lvb, "bowl_v": lvw})
 
-    styles = pd.read_csv(C.DATA / "styles.csv", dtype={"balls": int})
+    # coverage for this format: the style list is shared by all of them, the ball counts are not
+    styles = b.groupby("bowler_id").size().rename("balls").reset_index()
+    listed = pd.read_csv(C.DATA / "styles.csv", dtype=str)[["bowler_id", "style"]]
+    styles = styles.merge(listed, on="bowler_id", how="left").fillna({"style": "unknown"})
     known = styles[styles["style"] != "unknown"]
     share = fb.runs_batter.clip(upper=6).value_counts(normalize=True)
     meta = {
@@ -98,7 +102,8 @@ def main():
         "players": sorted(players.values(), key=lambda p: -(p.get("bat", 0) + p.get("bowl", 0))),
         "coverage": {"bowlers": int(len(styles)), "bowlers_known": int(len(known)),
                      "balls_share_known": float(known.balls.sum() / styles.balls.sum())},
-        "matches": int(b.match_id.nunique()), "balls": int(len(b)),
+        "format": formats.NAME, "label": formats.F["label"], "cases": formats.F["cases"],
+        "first_date": str(b.date.min()), "matches": int(b.match_id.nunique()), "balls": int(len(b)),
         "last_date": str(b.date.max()), "min_balls": MIN_BALLS,
     }
     C.write_json("meta.json", meta)

@@ -13,6 +13,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import common as C  # noqa: E402
+import formats  # noqa: E402
 import stats  # noqa: E402
 
 MIN_BALLS_90S = 400
@@ -63,6 +64,10 @@ def prepare(b):
     f["score_before"] = f.groupby("cluster").runs_batter.cumsum() - f.runs_batter
     f["band"] = (f.score_before // 10 * 10).clip(upper=100).astype(int)
     f["stratum"] = f.phase + "-" + f.innings.astype(str)
+    if formats.NAME == "odi":  # scoring climbs steeply through the middle overs, so use ten-over blocks
+        f["stratum"] = (f.over // 10).astype(str) + "-" + f.innings.astype(str) + "-" + f.wkt_band
+    elif not formats.LIMITED:  # a batter left with the tail plays differently
+        f["stratum"] += "-" + f.wkt_band
     return f
 
 
@@ -80,8 +85,8 @@ def run(b, reps=2000, seed=11):
         point, boots = smr_boot(tar, ref, reps, rng)
         lo, hi = np.percentile(boots, [2.5, 97.5], axis=0)
         n_tar = int(tar[:, :, 0].sum())
-        v_h = stats.verdict(point[0], lo[0], hi[0], n_tar, MIN_BALLS_90S, HAZARD_MEANINGFUL, bool(lo[0] > 0 or hi[0] < 0))
-        v_s = stats.verdict(point[1], lo[1], hi[1], n_tar, MIN_BALLS_90S, SR_MEANINGFUL, bool(lo[1] > 0 or hi[1] < 0))
+        v_h = stats.case_verdict(point[0], lo[0], hi[0], n_tar, MIN_BALLS_90S, HAZARD_MEANINGFUL, bool(lo[0] > 0))
+        v_s = stats.case_verdict(-point[1], -hi[1], -lo[1], n_tar, MIN_BALLS_90S, SR_MEANINGFUL, bool(hi[1] < 0))  # choking = slower
         res[label] = {"balls": n_tar, "outs": int(tar[:, :, 1].sum()),
                       "hazard": {"log_ratio": point[0], "lo": lo[0], "hi": hi[0], "verdict": v_h},
                       "runs": {"log_ratio": point[1], "lo": lo[1], "hi": hi[1], "verdict": v_s}}

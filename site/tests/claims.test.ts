@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import meta from "../public/data/meta.json";
-import data from "../public/data/player_claims.json";
-import deathFile from "../public/data/h5_death_overs.json";
+import meta from "../public/data/ipl/meta.json";
+import data from "../public/data/ipl/player_claims.json";
+import deathFile from "../public/data/ipl/h5_death_overs.json";
 import { boundary, chase, combine, death, dots, findPlayers, matchup, nineties, searchList, type PlayerClaims, type Test } from "../src/claims";
 
 const d = data as unknown as PlayerClaims;
@@ -39,7 +39,7 @@ describe("every player can be read for every claim", () => {
     for (const [id, c] of Object.entries(d.players)) {
       const name = d.names[id][0];
       const readings = [matchup(name, c["1"], d.min, "Left-arm spin"), matchup(name, c["1"], d.min, "Legbreak"), nineties(name, c["2"], d.min),
-        boundary(name, c["3"], d.min), dots(name, c["4"]), death(name, c["5"], d.min), chase(name, c["6"], d.min)];
+        boundary(name, c["3"], d.min), dots(name, c["4"], d.min), death(name, c["5"], d.min), chase(name, c["6"], d.min)];
       for (const r of readings) {
         const words = [r.why, ...r.measures.map((m) => `${m.text} ${m.chart ? m.chart.fmt(m.chart.est) : ""}`)].join(" ");
         expect(words, `${name}: ${words}`).not.toMatch(bad);
@@ -105,7 +105,7 @@ describe("guards", () => {
     expect(strong.length).toBeGreaterThan(0);
     for (const b of strong) expect(["strong", "some"]).toContain(d.players[b.id]["5"].runs.v);
   });
-  it("has nobody with enough balls in the nineties, as the page says", () => {
-    for (const c of Object.values(d.players)) expect(c["2"]?.in90?.[0] ?? 0).toBeLessThan(d.min.nineties);
+  it("only tests the nineties where there are enough balls there", () => {
+    for (const c of Object.values(d.players)) if (c["2"]?.sr || c["2"]?.out) expect(c["2"].in90[0]).toBeGreaterThanOrEqual(d.min.nineties);
   });
 });

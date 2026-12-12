@@ -108,10 +108,20 @@ def hand_label(text):
 
 def main():
     people = pd.read_csv(ROOT / "data/raw/people.csv", dtype=str).rename(columns={"identifier": "player_id"})
-    balls = pd.read_parquet(ROOT / "data/balls.parquet", columns=["bowler_id", "batter_id"])
+    # every format parsed so far; only players not already in the tables are looked up
+    tables = sorted((ROOT / "data").glob("*/balls.parquet"))
+    balls = pd.concat([pd.read_parquet(t, columns=["bowler_id", "batter_id"]) for t in tables])
     bowl_counts = balls.groupby("bowler_id").size().rename("balls")
-    everyone = sorted(set(balls.bowler_id) | set(balls.batter_id))
-    names = pd.read_parquet(ROOT / "data/players.parquet")["name"]
+    names = pd.concat([pd.read_parquet(t.with_name("players.parquet"))["name"] for t in tables])
+    names = names[~names.index.duplicated()]
+    read = lambda f, key: pd.read_csv(ROOT / "data" / f, dtype=str) if (ROOT / "data" / f).exists() else pd.DataFrame(columns=[key])
+    old_bowl, old_bat = read("styles.csv", "bowler_id"), read("batters.csv", "batter_id")
+    new_bowlers = set(balls.bowler_id) - set(old_bowl.bowler_id)
+    new_batters = set(balls.batter_id) - set(old_bat.batter_id)
+    everyone = sorted(new_bowlers | new_batters)
+    print("to look up:", len(everyone), flush=True)
+    if not everyone:
+        return
     ids = (people[people.player_id.isin(everyone)]
            .melt(id_vars="player_id", value_vars=["key_cricinfo", "key_cricinfo_2", "key_cricinfo_3"], value_name="cricinfo")
            .dropna()[["player_id", "cricinfo"]])
@@ -135,12 +145,15 @@ def main():
         elif isinstance(r.wd_style, str) and r.wd_style and classify(r.wd_style):
             raw, src, how = r.wd_style, "https://www.wikidata.org/wiki/Property:P2545 via cricinfo id " + str(r.cricinfo), "wikidata P2545"
         cls = classify(raw) if raw else None
-        if r.player_id in bowl_counts.index:
+        if r.player_id in new_bowlers:
             bowl_rows.append({"bowler_id": r.player_id, "name": names.get(r.player_id, ""), "balls": bowl_counts[r.player_id],
                               "style": style_label(*cls) if cls else "unknown", "raw_text": raw, "source": how, "source_url": src})
-        bat_rows.append({"batter_id": r.player_id, "batting_hand": hand_label(bat_raw) or "unknown",
+        if r.player_id in new_batters:
+            bat_rows.append({"batter_id": r.player_id, "batting_hand": hand_label(bat_raw) or "unknown",
                          "raw_text": bat_raw if hand_label(bat_raw) else "", "source_url": r.article if hand_label(bat_raw) else ""})
-    out = pd.DataFrame(bowl_rows).sort_values("balls", ascending=False)
+    out = pd.concat([old_bowl, pd.DataFrame(bowl_rows)], ignore_index=True)
+    out["balls"] = out.bowler_id.map(bowl_counts).fillna(pd.to_numeric(out.balls)).astype(int)
+    out = out.sort_values(["balls", "bowler_id"], ascending=[False, True])
     manual = ROOT / "data/styles_manual.csv"
     if manual.exists():
         m = pd.read_csv(manual, dtype=str).set_index("bowler_id")
@@ -148,10 +161,10 @@ def main():
             out.loc[out.bowler_id == bid, ["style", "raw_text", "source", "source_url"]] = [
                 row["style"], row["raw_text"], "manual (cited)", row["source_url"]]
     out.to_csv(ROOT / "data/styles.csv", index=False)
-    pd.DataFrame(bat_rows).to_csv(ROOT / "data/batters.csv", index=False)
+    pd.concat([old_bat, pd.DataFrame(bat_rows)], ignore_index=True).to_csv(ROOT / "data/batters.csv", index=False)
     known = out[out["style"] != "unknown"]
     print("bowlers known", len(known), "of", len(out), "| balls covered %.1f%%" % (100 * known.balls.sum() / out.balls.sum()))
-    bats = pd.DataFrame(bat_rows)
+    bats = pd.concat([old_bat, pd.DataFrame(bat_rows)], ignore_index=True)
     print("batters with hand", (bats.batting_hand != "unknown").sum(), "of", len(bats))
 
 

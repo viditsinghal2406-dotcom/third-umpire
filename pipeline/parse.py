@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pandas as pd
 
+import formats
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 BOWLER_WICKETS = {"bowled", "caught", "caught and bowled", "lbw", "stumped", "hit wicket"}
@@ -22,7 +24,7 @@ UAE_CITIES = {"Dubai", "Abu Dhabi", "Sharjah"}
 
 def season_year(s):
     s = str(s)
-    return SEASON_FIX.get(s) or int(s[:4])
+    return (formats.NAME == "ipl" and SEASON_FIX.get(s)) or int(s[:4])
 
 
 def host_of(year, city):
@@ -35,18 +37,21 @@ def parse_match(path):
     d = json.loads(Path(path).read_text(encoding="utf8"))
     info = d["info"]
     ids = info["registry"]["people"]
-    year = season_year(info["season"])
+    # international "2023/24" seasons span a new year, so use the date played
+    year = season_year(info["season"]) if formats.NAME == "ipl" else int(str(info["dates"][0])[:4])
     city = info.get("city") or ""
     match_id = Path(path).stem
     rows, innings_meta = [], []
     inn_no = 0
     for inn in d["innings"]:
-        if inn.get("super_over"):
+        if inn.get("super_over") or not inn.get("overs"):
             continue
         inn_no += 1
         target = inn.get("target", {})
-        n_overs = target.get("overs", info.get("overs", 20))
-        n_overs = int(float(n_overs)) if n_overs else 20
+        n_overs = 0  # no limit
+        if formats.LIMITED:
+            n_overs = target.get("overs", info.get("overs", formats.F["overs"]))
+            n_overs = int(float(n_overs)) if n_overs else formats.F["overs"]
         innings_balls = n_overs * 6
         score = wkts = legal_n = 0
         faced = {}
@@ -80,7 +85,7 @@ def parse_match(path):
                     "batter_out": any(w["player_out"] == bat for w in real),
                     "wickets_down": wkts, "team_score": score,
                     "legal_before": legal_n,
-                    "balls_left": innings_balls - legal_n,
+                    "balls_left": innings_balls - legal_n if innings_balls else 0,
                     "batter_faced_before": faced.get(bat, 0),
                     "target": target.get("runs", 0),
                 })
@@ -121,21 +126,41 @@ def canonical_venue(v):
     return RENAMED.get(v, v)
 
 
-def main(league="ipl"):
+def phase_of(over):
+    edges = formats.F["phase_edges"]
+    return pd.cut(over.clip(upper=edges[-1]), edges, labels=formats.F["phases"]).astype(str)
+
+
+def wanted(match, innings):
+    if not formats.F["members_only"]:
+        members = True
+    else:
+        members = {match["team1"], match["team2"]} <= formats.FULL_MEMBERS
+    # rain-shortened internationals have different phases and targets, so they are left out
+    shortened = formats.NAME != "ipl" and formats.LIMITED and (
+        match["method"] or any(i["target_overs"] < formats.F["overs"] for i in innings))
+    return members and not shortened
+
+
+def main():
     all_rows, inns, matches, names = [], [], [], {}
-    for p in sorted((RAW / league).glob("*.json")):
+    for p in sorted((RAW / formats.NAME).glob("*.json")):
         r, i, m, n = parse_match(p)
+        if not r or not wanted(m, i):
+            continue
         all_rows += r; inns += i; matches.append(m); names.update(n)
     balls = pd.DataFrame(all_rows)
     matches = pd.DataFrame(matches)
     matches["venue"] = matches["venue_raw"].map(canonical_venue)
     balls = balls.merge(matches[["match_id", "venue", "date"]], on="match_id")
-    balls["phase"] = pd.cut(balls["over"], [-1, 5, 14, 19], labels=["powerplay", "middle", "death"]).astype(str)
-    balls.to_parquet(ROOT / "data" / "balls.parquet")
-    matches.to_parquet(ROOT / "data" / "matches.parquet")
-    pd.DataFrame(inns).to_parquet(ROOT / "data" / "innings.parquet")
-    pd.Series(names, name="name").rename_axis("player_id").to_frame().to_parquet(ROOT / "data" / "players.parquet")
-    print(len(balls), "balls", len(matches), "matches")
+    balls["phase"] = phase_of(balls["over"])
+    build = ROOT / "data" / formats.NAME
+    build.mkdir(parents=True, exist_ok=True)
+    balls.to_parquet(build / "balls.parquet")
+    matches.to_parquet(build / "matches.parquet")
+    pd.DataFrame(inns).to_parquet(build / "innings.parquet")
+    pd.Series(names, name="name").rename_axis("player_id").to_frame().to_parquet(build / "players.parquet")
+    print(formats.NAME, len(balls), "balls", len(matches), "matches")
 
 
 if __name__ == "__main__":

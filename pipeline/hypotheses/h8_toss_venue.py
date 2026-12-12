@@ -84,7 +84,7 @@ def run(matches):
 
 
 if __name__ == "__main__":
-    out = run(pd.read_parquet(C.DATA / "matches.parquet"))
+    out = run(pd.read_parquet(C.BUILD / "matches.parquet"))
     C.write_json("h8_toss_venue.json", out)
     print({k: v for k, v in out.items() if k != "venues"})
     for r in out["venues"]:

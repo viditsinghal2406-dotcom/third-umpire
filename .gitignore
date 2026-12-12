@@ -5,6 +5,7 @@ PLAN*.md
 *.local.*
 data/raw/
 data/*.parquet
+data/*/*.parquet
 node_modules/
 site/dist/
 __pycache__/

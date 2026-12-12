@@ -1,6 +1,9 @@
+import { FMT } from "./format";
+
 const cache = new Map<string, Promise<any>>();
 
-export function load<T = any>(name: string): Promise<T> {
+export function load<T = any>(file: string, format = FMT): Promise<T> {
+  const name = `${format}/${file}`;
   if (!cache.has(name)) {
     const p = fetch(`./data/${name}`).then((r) => {
       if (!r.ok) throw new Error(`Could not load ${name} (${r.status})`);
@@ -16,6 +19,7 @@ export interface Player { id: string; name: string; bat?: number; bowl?: number 
 export interface Meta {
   dims: { phase: string[]; style: string[]; hand: string[]; wickets: string[]; context: string[]; seasons: string[]; venues: string[] };
   players: Player[];
+  format: string; label: string; cases: number[]; first_date: string;
   deff: { bat: number[]; bowl: number[] };
   coverage: { bowlers: number; bowlers_known: number; balls_share_known: number };
   matches: number; balls: number; last_date: string; min_balls: number;

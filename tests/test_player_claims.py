@@ -1,4 +1,6 @@
 """Direction of per-player verdicts, and false-flag checks for the per-player tests on data with no effect."""
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -10,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "pipeline"))
 import stats  # noqa: E402
 
-DATA = (ROOT / "data" / "balls.parquet").exists()
+DATA = (ROOT / "data" / "ipl" / "balls.parquet").exists()
 needs_data = pytest.mark.skipif(not DATA, reason="ball table not built")
 
 
@@ -49,3 +51,12 @@ def test_boundary_tests_quiet_when_order_is_random(balls):
     raw = [t["p"] for t in P.boundaries(base.assign(boundary=stats.shuffle_within(
         base.boundary.values, pd.factorize(base.block.values)[0], rng)), reps=1500)[0].values()]
     assert 0.01 < np.mean(np.array(raw) < 0.05) < 0.10
+
+
+@pytest.mark.parametrize("fmt", ["odi", "test"])
+def test_long_format_player_tests_quiet_on_noise(fmt):
+    if not (ROOT / "data" / fmt / "balls.parquet").exists():
+        pytest.skip("ball table not built")
+    run = subprocess.run([sys.executable, str(ROOT / "tests" / "calibrate_long.py")], capture_output=True, text=True,
+                         env={**os.environ, "FMT": fmt})
+    assert run.returncode == 0, run.stdout + run.stderr[-2000:]

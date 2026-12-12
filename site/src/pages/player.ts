@@ -1,4 +1,5 @@
 import { load, type Meta } from "../data";
+import { FMT, FORMATS, inFormat, IPL, LABEL } from "../format";
 import { boundary, chase, death, dots, findPlayers, bowlingTypes, LEFT_ARM, matchup, matchupClaim, nineties, searchList, type PlayerClaims, type Reading, type SearchPlayer } from "../claims";
 import { decision, el, esc, intervals, select, tag } from "../ui";
 import { CLAIMS } from "./cases";
@@ -36,7 +37,7 @@ export function searchBox(meta: Meta, idSuffix: string): HTMLElement {
   const go = async () => {
     try {
       const found = findPlayers(await fill(), input.value);
-      miss.textContent = found.length || !input.value.trim() ? "" : "No player by that name in the IPL data.";
+      miss.textContent = found.length || !input.value.trim() ? "" : `No player by that name in ${IPL ? "the IPL" : LABEL}. Try another format.`;
       if (found.length === 1) open(found[0]);
       else if (found.length) {
         miss.textContent = found.length > 8 ? `${found.length} players match. The busiest eight:` : "Which one?";
@@ -71,8 +72,8 @@ export async function playerPage(meta: Meta, id: string | undefined, claimArg: s
 
   if (!id || !who) {
     title.textContent = "Check a player";
-    slot.append(el(`<div><p class="lede">Search for anyone who has played in the IPL, then pick a claim to see whether it holds for them.</p>
-      ${id ? `<p>That link does not match a player in the data.</p>` : ""}
+    slot.append(el(`<div><p class="lede">Search for anyone who has played in ${IPL ? "the IPL" : `men's ${LABEL}`}, then pick a claim to see whether it holds for them.</p>
+      ${id ? `<p>That player has no record in ${LABEL}. ${FORMATS.filter(([f]) => f !== FMT).map(([f, l]) => `<a href="${inFormat(f, `#/player/${id}`)}">Try ${l}</a>`).join(" · ")}</p>` : ""}
       <p class="fine">Expect a lot of "can't tell" and "not enough balls". One player's record is small, and because you can look up
       anybody, each test has to clear a bar set for checking all of them at once.</p></div>`));
     return root;
@@ -84,14 +85,17 @@ export async function playerPage(meta: Meta, id: string | undefined, claimArg: s
   let style = LEFT_ARM;
   const about: Record<number, string> = { 3: "His boundaries come in bunches.", 5: "He owns the death overs.", 6: "He freezes when the rate climbs." };
   const claimText = (n: number) => (n === 1 ? matchupClaim(style) : about[n] ? `\u201c${about[n]}\u201d` : CLAIMS[n - 1]);
-  root.querySelector(".fileno")!.textContent = short === name ? "Player check" : `Player check \u00b7 ${short}`;
+  root.querySelector(".fileno")!.textContent = ["Player check", ...(short === name ? [] : [short]), LABEL].join(" \u00b7 ");
+  slot.append(el(`<p class="fine">Same player in: ${FORMATS.filter(([f]) => f !== FMT).map(([f, l]) => `<a href="${inFormat(f, `#/player/${id}`)}">${l}</a>`).join(", ")}</p>`));
   let current = Math.min(8, Math.max(1, Number(claimArg) || 1));
 
   const read = (n: number): Reading | null => {
+    if (!meta.cases.includes(n))
+      return n === 7 ? null : { v: "not_enough", why: `This claim does not apply in ${LABEL}.`, measures: [], na: `Not in ${LABEL}` };
     if (n === 1) return matchup(name, who["1"], d.min, style);
     if (n === 2) return nineties(name, who["2"], d.min);
     if (n === 3) return boundary(name, who["3"], d.min);
-    if (n === 4) return dots(name, who["4"]);
+    if (n === 4) return dots(name, who["4"], d.min);
     if (n === 5) return death(name, who["5"], d.min);
     if (n === 6) return chase(name, who["6"], d.min);
     return null;
@@ -101,9 +105,9 @@ export async function playerPage(meta: Meta, id: string | undefined, claimArg: s
     const count = (x: number) => x.toLocaleString("en-US");
     if (n === 1) {
       const out = d.tested["1_out"], sr = d.tested["1_sr"];
-      return `<p class="fine">For comparison, across every batter and bowling type with enough record (${count(out[0])} pairs): ${out[1]} show the weakness on getting out. On scoring, ${sr[1]} are clearly slower and ${sr[2]} clearly quicker.</p>`;
+      return `<p class="fine">For comparison, across every batter and bowling type with enough record in ${LABEL} (${count(out[0])} pairs): ${out[1]} show the weakness on getting out. On scoring, ${sr[1]} are clearly slower and ${sr[2]} clearly quicker.</p>`;
     }
-    const keys: Record<number, string> = { 3: "3_rate", 5: "5_runs", 6: "6_sr" };
+    const keys: Record<number, string> = { 2: "2_sr", 3: "3_rate", 5: "5_runs", 6: "6_sr" };
     const t = d.tested[keys[n]];
     if (!t) return "";
     return `<p class="fine">For comparison: of ${count(t[0])} ${n === 5 ? "bowlers" : "batters"} tested, ${t[1]} back the claim and ${t[2]} go clearly the other way.</p>`;
@@ -123,7 +127,7 @@ export async function playerPage(meta: Meta, id: string | undefined, claimArg: s
     detail.replaceChildren();
     const r = read(current);
     if (!r) {
-      detail.append(el(`<div><h2>${CLAIMS[current - 1]}</h2><p>This one is about ${current === 7 ? "the whole league before and after a rule change" : "a ground, not a player"},
+      detail.append(el(`<div><h2>${CLAIMS[current - 1]}</h2><p>This one is about ${current === 7 ? "the IPL before and after a rule change" : "a ground, not a player"},
         so there is nothing to check for ${esc(name)}. <a href="#/case/${current}">Read case file ${current}</a>.</p></div>`));
       return;
     }

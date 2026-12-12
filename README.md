@@ -21,6 +21,18 @@ On IPL matches from 2008 to 31 May 2026.
 | "Scores jumped after the Impact Player rule" | Some evidence | About 16 runs above the old linear trend; about 12 above a curved one, with a range that includes zero |
 | "You chase at that ground" | Can't tell | No ground of 13 clears the bar after correction |
 
+## Formats
+
+The site has a format switch: IPL, T20 internationals, ODIs and Tests. Each is analysed entirely on its own, with its own league averages and its own corrections for checking many players. A player's record in one says nothing here about another.
+
+- **Men's cricket only.**
+- **ODIs and T20 internationals** count matches between today's twelve full member nations only. Sides further apart in strength would make records hard to compare. Rain-shortened matches are left out.
+- **Tests** have no over limit, so the death-over, chasing, ground and Impact Player claims do not apply.
+- **What changes by format:** phases, what counts as a long run of dot balls (6 in T20, 10 in ODIs, 18 in Tests, each about equally rare or rarer), balls-faced bands, how far behind a chase is (a ratio in ODIs, from the eleventh over), and the smallest boundary effect worth caring about.
+- **Outside the IPL**, bowling-type expectations also allow for Asian or other conditions and for early or late in a match, and a test needs three expected dismissals, not sixty balls.
+- **Verdicts are one-directional.** An effect the opposite way to the claim (wickets becoming less likely after dot balls in Tests, say) never counts as evidence for it.
+- **Limits:** grounds tests outside the IPL do not separate home advantage or team strength. Test dot streaks run across breaks in play, which the data does not record. Cricsheet lists matches it does not have, and early seasons are the thinnest.
+
 ## Check a player
 
 Search any player and pick a claim to see whether it holds for them. Only some claims can be asked of one person.
@@ -42,7 +54,8 @@ Python 3.11 and Node 22 or later.
 
 ```
 pip install -r requirements.txt
-python pipeline/run.py          # downloads Cricsheet data, rebuilds every JSON file
+python pipeline/run.py          # downloads Cricsheet data, rebuilds every format (several hours)
+python pipeline/run.py ipl      # or just one: ipl, t20i, odi, test
 python -m pytest                # data checks, stats tests, null calibration
 
 cd site

@@ -15,22 +15,27 @@ from scipy import stats as sps
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import common as C  # noqa: E402
+import formats  # noqa: E402
 import contrast as K  # noqa: E402
 import stats  # noqa: E402
 
-GAP_BANDS = ["ahead (<0)", "0 to 2", "2 to 4", "4+ behind"]
+CHASE = formats.F.get("chase") or formats.T20["chase"]
+GAP_BANDS = CHASE["bands"]
+SLIP, EASY = CHASE["slip"], CHASE["easy"]
 MIN_EACH = 60
 MEANINGFUL = np.log(1.15)
 Q = 0.10
 
 
 def prepare(b):
-    f = b[(b.innings == 2) & b.faced & (b.over >= 1) & b.rrr.notna()].copy()
+    f = b[(b.innings == 2) & b.faced & (b.over >= CHASE["from_over"]) & b.rrr.notna()].copy()
+    if CHASE["min_need"]:  # with a handful needed, nobody is under pressure whatever the ratio says
+        f = f[f.target - f.team_score >= CHASE["min_need"]]
     first = f.groupby(["match_id", "over"])[["rrr", "crr"]].transform("first")
-    f["gap"] = first.rrr - first.crr
+    f["gap"] = first.rrr / first.crr.where(first.crr > 0) if CHASE["ratio"] else first.rrr - first.crr
     f = f[f.gap.notna() & (f.target > 0)]
-    f["gap_band"] = pd.cut(f.gap, [-1e9, 0, 2, 4, 1e9], labels=GAP_BANDS, right=False).astype(str)
-    f["bf_band"] = pd.cut(f.batter_faced_before, [-1, 9, 24, 10000], labels=["0-9", "10-24", "25+"]).astype(str)
+    f["gap_band"] = pd.cut(f.gap, CHASE["edges"], labels=GAP_BANDS, right=False).astype(str)
+    f["bf_band"] = pd.cut(f.batter_faced_before, formats.F["bf_edges"], labels=formats.F["bf_labels"]).astype(str)
     f["cell"] = f.phase + "|" + f.wkt_band + "|" + f.bf_band + "|" + f.gap_band
     f["cluster"] = f.match_id + "-" + f.batter_id
     f["exp_rate"] = K.loo_expected(f, "cell")
@@ -39,7 +44,7 @@ def prepare(b):
 
 def run(b):
     f = prepare(b)
-    t = K.contrast(f, f.gap >= 2, f.gap < 0, min_each=MIN_EACH)
+    t = K.contrast(f, f.gap >= SLIP, f.gap < EASY, min_each=MIN_EACH)
     t = t[t.v > 0]
     t["pval"] = 2 * sps.t.sf(np.abs(t.y) / np.sqrt(t.v), t.dof)
     sig = stats.benjamini_hochberg(t.pval.values, Q)
@@ -52,7 +57,7 @@ def run(b):
     _, shrunk, _, tau2 = stats.normal_eb(t.y.values, t.v.values)
     t["shrunk"] = shrunk
     t["verdict"] = [stats.verdict(r.y, r.lo, r.hi, r.na + r.nb, 2 * MIN_EACH, MEANINGFUL, bool(r.sig)) for r in t.itertuples()]
-    names = pd.read_parquet(C.DATA / "players.parquet")["name"]
+    names = pd.read_parquet(C.BUILD / "players.parquet")["name"]
     cur = f.groupby(["batter_id", "gap_band"]).agg(n=("runs_batter", "size"), r=("runs_batter", "sum"),
                                                     r2=("runs_batter", lambda x: int((x ** 2).sum()))).reset_index()
     rows = []

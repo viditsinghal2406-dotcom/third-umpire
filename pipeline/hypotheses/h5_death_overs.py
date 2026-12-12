@@ -17,9 +17,10 @@ from scipy import stats as sps
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import common as C  # noqa: E402
+import formats  # noqa: E402
 import stats  # noqa: E402
 
-MIN_BALLS = 150
+MIN_BALLS = formats.F.get("death_min", 150)
 MEANINGFUL = 0.5  # runs per over
 Q = 0.10
 
@@ -50,12 +51,12 @@ def score_bowlers(over):
     g["lo"], g["hi"] = g["mean"] - z * np.sqrt(g.se2), g["mean"] + z * np.sqrt(g.se2)
     g["lo90"], g["hi90"] = g["mean"] - 1.645 * np.sqrt(g.se2), g["mean"] + 1.645 * np.sqrt(g.se2)
     g["sig"] = sig
-    g["verdict"] = [stats.verdict(r.mean, r.lo, r.hi, r.legal, MIN_BALLS, MEANINGFUL, bool(r.sig)) for r in g.itertuples()]
+    g["verdict"] = [stats.case_verdict(-r.mean, -r.hi, -r.lo, r.legal, MIN_BALLS, MEANINGFUL, bool(r.sig)) for r in g.itertuples()]
     return g, level, tau2, sig
 
 
 def run(b):
-    d = b[(b.over >= 15)].copy().reset_index(drop=True)
+    d = b[(b.over >= formats.F["death_from"])].copy().reset_index(drop=True)
     d["exp"] = expected_runs(d)
     balls = d.groupby("bowler_id").legal.sum()
     heavy = balls[balls > 0.01 * balls.sum()].index
@@ -67,7 +68,7 @@ def run(b):
                                                                        legal=("legal", "sum")).reset_index()
     over = over[over.legal >= 4]  # an over cut short by an injury or the end of the innings is not comparable
     g, level, tau2, sig = score_bowlers(over)
-    names = pd.read_parquet(C.DATA / "players.parquet")["name"]
+    names = pd.read_parquet(C.BUILD / "players.parquet")["name"]
     # full names for prose, taken from the Wikipedia article each style came from
     src = pd.read_csv(C.DATA / "styles.csv", dtype=str).dropna(subset=["source_url"])
     src = src[src.source_url.str.contains("wikipedia.org/wiki/")]

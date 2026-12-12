@@ -1,5 +1,6 @@
 """Stats core. No pandas here: plain numpy/scipy functions that tests can call on small inputs."""
 import numpy as np
+import pandas as pd
 from scipy import optimize, stats
 from scipy.special import betaln
 
@@ -92,6 +93,13 @@ def claim_verdict(est, lo, hi, meaningful, significant):
     return "cant_tell"
 
 
+def case_verdict(est, lo, hi, n, min_n, meaningful, significant):
+    """Verdict on a case-file claim. Orient the numbers so that positive supports the claim."""
+    if n < min_n:
+        return "not_enough"
+    return claim_verdict(est, lo, hi, meaningful, significant and lo > 0)
+
+
 def permutation_pvalue(statistic, observed, shuffled_stats):
     """Two-sided permutation p-value with the +1 correction."""
     s = np.abs(np.asarray(shuffled_stats))
@@ -122,3 +130,51 @@ def normal_eb(y, v):
     shrunk = mu + b * (y - mu)
     sd = np.sqrt(b * v)
     return mu, shrunk, sd, tau2
+
+
+LARGE = 1_200_000  # rows above which the logistic models are fitted in blocks, to fit in memory
+
+
+class _Logit:
+    def __init__(self, params, cov, fitted):
+        self.params, self.fittedvalues = params, fitted
+        self.bse = None if cov is None else pd.Series(np.sqrt(np.diag(cov)), index=params.index)
+        if cov is not None:
+            self.pvalues = pd.Series(2 * stats.norm.sf(np.abs(params / self.bse)), index=params.index)
+
+    def conf_int(self):
+        z = stats.norm.ppf(0.975)
+        return pd.DataFrame({0: self.params - z * self.bse, 1: self.params + z * self.bse})
+
+
+def light_logit(y, X, groups=None, block=100_000, max_iter=50):
+    """Logistic regression by Newton steps over blocks of rows, with cluster-robust standard errors when
+    `groups` is given. Same estimates as statsmodels' GLM, without holding copies of the whole table."""
+    names = X.columns
+    X = X.to_numpy(np.float32)
+    y = np.asarray(y, float)
+    n, k = X.shape
+    blocks = [slice(i, i + block) for i in range(0, n, block)]
+    beta = np.zeros(k)
+    for _ in range(max_iter):
+        H, g = np.zeros((k, k)), np.zeros(k)
+        for s in blocks:
+            x = X[s].astype(float)
+            p = 1 / (1 + np.exp(-(x @ beta)))
+            H += (x * (p * (1 - p))[:, None]).T @ x
+            g += x.T @ (y[s] - p)
+        inv = np.linalg.pinv(H)
+        step = inv @ g
+        beta = beta + step
+        if np.abs(step).max() < 1e-9:
+            break
+    fitted = np.concatenate([1 / (1 + np.exp(-(X[s].astype(float) @ beta))) for s in blocks])
+    cov = None
+    if groups is not None:
+        groups = np.asarray(groups)
+        G = int(groups.max()) + 1
+        scores = np.zeros((G, k))
+        for s in blocks:
+            np.add.at(scores, groups[s], X[s].astype(float) * (y[s] - fitted[s])[:, None])
+        cov = inv @ (scores.T @ scores) @ inv * G / (G - 1) * (n - 1) / (n - k)
+    return _Logit(pd.Series(beta, index=names), cov, fitted)

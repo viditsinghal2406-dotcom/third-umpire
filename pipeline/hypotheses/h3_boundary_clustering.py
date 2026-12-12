@@ -14,10 +14,11 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import common as C  # noqa: E402
+import formats  # noqa: E402
 import stats  # noqa: E402
 
 MIN_BALLS = 300
-MEANINGFUL = 0.02  # two percentage points
+MEANINGFUL = formats.F["boundary"]
 
 
 def pair_index(batter, over_key):
@@ -62,6 +63,8 @@ def prepare(b):
     # a no-ball is dropped, and the free hit after it too (free_hit flag); order within the over stays intact
     f["over_key"] = f.match_id + "-" + f.innings.astype(str) + "-" + f.over.astype(str)
     f["block"] = (f.match_id + "-" + f.innings.astype(str) + "-" + f.batter_id + "-" + f.bowler_id + "-" + f.phase)
+    if not formats.LIMITED:  # fields and the ball change over a long stay, so shuffle within ten-over stretches
+        f["block"] += "-" + (f.over // 10).astype(str)
     return f
 
 
@@ -92,7 +95,7 @@ def run(b, reps=1500, seed=5):
     # inside the block. The clustering we care about is what is left above that baseline.
     null_mean = float(null.mean())
     excess, ex_lo, ex_hi = obs - null_mean, lo - null_mean, hi - null_mean
-    verdict = stats.verdict(excess, ex_lo, ex_hi, len(nxt), 1000, MEANINGFUL, bool(p < 0.05))
+    verdict = stats.case_verdict(excess, ex_lo, ex_hi, len(nxt), 1000, MEANINGFUL, bool(p < 0.05))
 
     # per batter
     bid, bnames = pd.factorize(f.batter_id.values[nxt])
@@ -103,7 +106,7 @@ def run(b, reps=1500, seed=5):
     eligible = np.array([total[x] >= MIN_BALLS for x in bnames]) & (nn1 >= 20)
     sig = np.zeros(len(bnames), bool)
     sig[eligible] = stats.benjamini_hochberg(pb[eligible], 0.10)
-    names = pd.read_parquet(C.DATA / "players.parquet")["name"]
+    names = pd.read_parquet(C.BUILD / "players.parquet")["name"]
     per = sorted([{"name": names.get(x, x), "diff": float(o[i]), "p": float(pb[i]), "after": int(nn1[i]), "sig": bool(sig[i])}
                   for i, x in enumerate(bnames) if eligible[i]], key=lambda r: r["p"])
     hist, edges = np.histogram(null, bins=40)

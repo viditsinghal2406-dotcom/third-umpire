@@ -1,9 +1,15 @@
 import { load, type Meta } from "../data";
 import { benjaminiHochberg, mulberry32, wilson } from "../stats";
-import { el, esc, intervals, num, pct } from "../ui";
+import { el, esc, intervals, num, pct, responsive, size } from "../ui";
 
-export async function fooled(meta: Meta & { run_dist?: number[][] }): Promise<HTMLElement> {
-  const [h2, h5, h8] = await Promise.all(["h2_nineties", "h5_death_overs", "h8_toss_venue"].map((f) => load<any>(`${f}.json`)));
+export async function fooled(_: unknown): Promise<HTMLElement> {
+  // the demonstrations always use the IPL, which has every ingredient they need
+  const meta = await load<any>("meta.json", "ipl");
+  return demos(meta);
+}
+
+async function demos(meta: Meta & { run_dist?: number[][] }): Promise<HTMLElement> {
+  const [h2, h5, h8] = await Promise.all(["h2_nineties", "h5_death_overs", "h8_toss_venue"].map((f) => load<any>(`${f}.json`, "ipl")));
   const root = el(`<div class="case"><h1>How to not fool yourself</h1>
     <p class="lede">Four ways cricket numbers trick smart people, me included. Each has something to poke.</p>
     <section class="step"><h2>Small samples</h2>
@@ -37,10 +43,13 @@ export async function fooled(meta: Meta & { run_dist?: number[][] }): Promise<HT
     }).sort((a, b) => a - b);
     const truth = 100 * dist.reduce((s, [v, p]) => s + v * p, 0);
     slider.parentElement!.querySelector("output")!.textContent = String(balls);
-    const x = (v: number) => 20 + (Math.min(250, v) / 250) * 600;
-    root.querySelector(".c1")!.innerHTML = `<figure class="chart"><svg viewBox="0 0 640 90" role="img" aria-label="25 strike rates from ${num(rates[0], 0)} to ${num(rates[24], 0)}">
+    const strip = responsive((W, slim) => {
+      const x = (v: number) => 20 + (Math.min(250, v) / 250) * (W - 40);
+      return `<svg class="${size(slim)}" viewBox="0 0 ${W} 90" role="img" aria-label="25 strike rates from ${num(rates[0], 0)} to ${num(rates[24], 0)}">
       <line class="zero" x1="${x(truth)}" x2="${x(truth)}" y1="8" y2="62"/>${rates.map((v, i) => `<circle class="dot" cx="${x(v)}" cy="${20 + (i % 5) * 9}" r="4"/>`).join("")}
-      ${[0, 50, 100, 150, 200, 250].map((t) => `<text class="tick" x="${x(t)}" y="80" text-anchor="middle">${t}</text>`).join("")}</svg></figure>
+      ${[0, 50, 100, 150, 200, 250].map((t) => `<text class="tick" x="${x(t)}" y="80" text-anchor="middle">${t}</text>`).join("")}</svg>`;
+    });
+    root.querySelector(".c1")!.innerHTML = `<figure class="chart">${strip}</figure>
       <p>True strike rate ${num(truth, 0)}. After ${balls} balls these identical batters look anywhere from ${num(rates[0], 0)} to ${num(rates[24], 0)}.</p>`;
   };
   slider.addEventListener("input", draw1);

@@ -1,4 +1,5 @@
-import { load } from "../data";
+import { load, type Meta } from "../data";
+import { FMT, IPL, LABEL } from "../format";
 import { LABEL_TEXT, meanInterval, mulberry32, wilson, type Label } from "../stats";
 import { commas, decision, el, esc, intervals, lines, manhattan, num, pct, picker, reducedMotion, select, tag } from "../ui";
 
@@ -20,10 +21,11 @@ export const CLAIMS = [
 
 interface Summary { claim: string; verdict: Label; line: string }
 
-export async function summaries(): Promise<Summary[]> {
-  const d = await Promise.all(FILES.map((_, i) => get(i + 1)));
-  return d.map((x, i) => ({ claim: CLAIMS[i], ...headline(i + 1, x) }));
+export async function summaries(cases: number[]): Promise<(Summary & { n: number })[]> {
+  const d = await Promise.all(cases.map(get));
+  return d.map((x, i) => ({ n: cases[i], claim: CLAIMS[cases[i] - 1], ...headline(cases[i], x) }));
 }
+
 
 /** One decision per case file, built from the numbers so the words cannot drift from the data. */
 function headline(n: number, d: any): { verdict: Label; line: string } {
@@ -34,13 +36,22 @@ function headline(n: number, d: any): { verdict: Label; line: string } {
   }
   if (n === 2) {
     const c = d.comparisons["90s vs 70-89"];
-    return { verdict: c.runs.verdict, line: `In the 90s, scoring is ${num(100 * Math.abs(Math.expm1(c.runs.log_ratio)), 0)}% ${c.runs.log_ratio < 0 ? "slower" : "quicker"} than expected. On getting out: ${LABEL_TEXT[c.hazard.verdict as Label].toLowerCase()}.` };
+    const rank: Label[] = ["not_enough", "myth", "cant_tell", "some", "strong"];
+    const verdict: Label = rank[Math.max(rank.indexOf(c.runs.verdict), rank.indexOf(c.hazard.verdict))];
+    return { verdict, line: `In the 90s, scoring is ${num(100 * Math.abs(Math.expm1(c.runs.log_ratio)), 0)}% ${c.runs.log_ratio < 0 ? "slower" : "quicker"} than expected. ${c.hazard.lo > 0 || c.hazard.hi < 0 ? `Getting out is ${num(100 * Math.abs(Math.expm1(c.hazard.log_ratio)), 0)}% ${c.hazard.log_ratio < 0 ? "less" : "more"} likely there.` : `On getting out: ${LABEL_TEXT[c.hazard.verdict as Label].toLowerCase()}.`}` };
   }
-  if (n === 3) return { verdict: d.verdict, line: `Detectable but tiny: ${num(100 * d.excess, 1)} extra percentage points, too few to be a hot hand worth caring about.` };
-  if (n === 4) return { verdict: d.verdict, line: `After six or more dots the odds of a wicket are ${num(d.bins[3].or, 2)}×, and could easily be 1.00×.` };
+  if (n === 3) {
+    const extra = `${signed(100 * d.excess, 1)} percentage points against shuffled order`;
+    return { verdict: d.verdict, line: d.verdict === "some" ? `Detectable but small: ${extra}.` : d.verdict === "strong" ? `A real run of boundaries: ${extra}.` : `${extra[0].toUpperCase()}${extra.slice(1)}.` };
+  }
+  if (n === 4) {
+    const t = d.bins[3];
+    return { verdict: d.verdict, line: `After ${d.top.replace("+", "")} or more dots the odds of a wicket are ${num(t.or, 2)}×${t.lo < 1 && t.hi > 1 ? ", and could easily be 1.00×" : ` (${num(t.lo, 2)} to ${num(t.hi, 2)})`}.` };
+  }
   if (n === 5) {
     const best = d.bowlers.filter((b: any) => b.verdict === "strong");
-    return { verdict: best.length ? "strong" : d.passed_bh ? "some" : "cant_tell", line: best.length ? `${best.map((b: any) => b.full).join(", ")} beat the expected economy by a clear margin.` : "A few bowlers edge past expectation." };
+    const any = d.bowlers.some((b: any) => b.verdict === "some");
+    return { verdict: best.length ? "strong" : any ? "some" : "cant_tell", line: best.length ? `${best.map((b: any) => b.full).join(", ")} ${best.length === 1 ? "beats" : "beat"} the expected economy by a clear margin.` : any ? "A few bowlers beat expectation." : "No bowler stands clear of expectation." };
   }
   if (n === 6) {
     const out = d.batters.filter((b: any) => b.verdict === "some" || b.verdict === "strong");
@@ -70,15 +81,20 @@ const step = (title: string, html: string) => `<section class="step"><h2>${title
 const add = (body: HTMLElement, ...steps: string[]) => body.insertAdjacentHTML("beforeend", steps.join(""));
 const $ = <T extends HTMLElement = HTMLElement>(body: HTMLElement, s: string) => body.querySelector<T>(s)!;
 
-export async function casePage(n: number): Promise<HTMLElement> {
+export async function casePage(meta: Meta, n: number): Promise<HTMLElement> {
   if (!(n >= 1 && n <= 8)) n = 1;
+  if (!meta.cases.includes(n)) {
+    return el(`<article class="case"><p class="fileno">Case file ${n}</p><h1>${CLAIMS[n - 1]}</h1>
+      <p>This claim does not apply in ${LABEL}. <a href="#/">Back to the case book</a>.</p></article>`);
+  }
   const d = await get(n);
-  const root = el(`<article class="case"><p class="fileno">Case file ${n} of 8</p><h1>${CLAIMS[n - 1]}</h1><div></div></article>`);
+  const root = el(`<article class="case"><p class="fileno">Case file ${n} \u00b7 ${LABEL}</p><h1>${CLAIMS[n - 1]}</h1><div></div></article>`);
   const body = root.querySelector<HTMLElement>("div")!;
   const { verdict: v, line } = headline(n, d);
   const why = BUILDERS[n - 1](body, d);
   body.append(decision(v, CLAIMS[n - 1], `${line} ${why}`));
-  body.append(el(`<p class="pager">${n > 1 ? `<a href="#/case/${n - 1}">Previous case</a>` : "<span></span>"}${n < 8 ? `<a href="#/case/${n + 1}">Next case</a>` : `<a href="#/">Back to the case book</a>`}</p>`));
+  const at = meta.cases.indexOf(n), before = meta.cases[at - 1], after = meta.cases[at + 1];
+  body.append(el(`<p class="pager">${before ? `<a href="#/case/${before}">Previous case</a>` : "<span></span>"}${after ? `<a href="#/case/${after}">Next case</a>` : `<a href="#/">Back to the case book</a>`}</p>`));
   reveal(root);
   return root;
 }
@@ -92,7 +108,7 @@ function matchups(body: HTMLElement, d: any): string {
   scorers.sort((a, b) => a.r.sr - b.r.sr);
   add(body,
     step("What counts as a weakness", `<p>A weakness means getting out, or bogging down, more than the situation explains. So first I
-      work out what an average batter would do on the same balls: same type of bowling, same phase of the innings, same number of balls already faced.
+      work out what an average batter would do on the same balls: same type of bowling, same phase of the innings, same number of balls already faced${IPL ? "" : ", Asian or other conditions, and early or late in the match"}.
       Then I ask how far this batter is from that, <em>compared with how they do against everything else</em>.</p>`),
     step("Shrinking small records", `<p>Six dismissals against leg spin when four were expected looks like "can't play it". Flip a coin ten
       times and seven heads is nothing special either. So each figure gets <em>shrunk</em>: pulled back toward expected, harder when
@@ -111,7 +127,7 @@ function matchups(body: HTMLElement, d: any): string {
   const start = batters.find((b) => b.name === "RG Sharma") ?? batters[0];
   box.append(picker("Batter", batters, start, show), chart);
   show(start);
-  return `Even a long IPL career rarely gives enough wickets against one type of bowling to separate a real hole from bad luck. That is not proof the holes don't exist.`;
+  return `Even a long career rarely gives enough wickets against one type of bowling to separate a real hole from bad luck. That is not proof the holes don't exist.`;
 }
 
 function nineties(body: HTMLElement, d: any): string {
@@ -128,7 +144,7 @@ function nineties(body: HTMLElement, d: any): string {
       seventies is rigged too: nobody who reached ninety was out in their seventies. So each band below counts every ball faced while on that score,
       by everyone who got there.</p>`),
     step("Runs and risk, score by score", `<div class="c1"></div><div class="c2"></div>`),
-    step("Nineties against 70–89", `<p>For the decision I compare each ball in the nineties with what balls faced on 70–89 predict for the same phase and innings.</p>
+    step("Nineties against 70–89", `<p>For the decision I compare each ball in the nineties with what balls faced on 70–89 predict for the same ${FMT === "odi" ? "ten-over block, innings and wickets down" : FMT === "test" ? "phase, innings and wickets down" : "phase and innings"}.</p>
       <p>Scoring: ${change(c.runs.log_ratio)} (plausibly ${change(c.runs.lo)} to ${change(c.runs.hi)}) ${tag(c.runs.verdict)}</p>
       <p>Getting out: ${change(c.hazard.log_ratio)} (plausibly ${change(c.hazard.lo)} to ${change(c.hazard.hi)}) ${tag(c.hazard.verdict)}</p>
       <p class="fine">${c.outs} dismissals off ${commas(c.balls)} balls.</p>
@@ -153,7 +169,7 @@ function hothand(body: HTMLElement, d: any): string {
     step("The raw rates", `<p>After a boundary, the same batter's next ball in that over goes for four or six ${pct(d.p_after_boundary)} of the time.
       After anything else, ${pct(d.p_after_other)}.</p>`),
     step("Shuffling the order", `<p>A batter who is set, facing a bowler they like, hits more boundaries all round. Some land next to each other without the first causing anything.
-      So I <em>shuffle</em> the order of each batter's balls against each bowler, within the same innings and phase, ${commas(d.reps)} times, and measure the gap in the shuffled cricket. This is a <em>permutation test</em>:
+      So I <em>shuffle</em> the order of each batter's balls against each bowler, within the same innings and ${FMT === "test" ? "ten-over stretch" : "phase"}, ${commas(d.reps)} times, and measure the gap in the shuffled cricket. This is a <em>permutation test</em>:
       what would things look like if order did not matter? The shuffled gap averages ${num(100 * d.null_mean, 1)} points. The real one is ${num(100 * d.diff, 1)}.</p><div class="hist"></div>
       <p class="fine">The p-value is ${num(d.p, 3)}: shuffled cricket lands this far out about ${num(1000 * d.p, 0)} times in 1,000.
       Of ${d.batters_tested} batters checked one by one, ${d.batters_sig} stand out on their own.</p>`),
@@ -171,33 +187,36 @@ function hothand(body: HTMLElement, d: any): string {
   };
   $(body, ".again").addEventListener("click", bowl);
   bowl();
-  return `The leftover ${num(100 * d.excess, 1)} points (plausibly ${num(100 * d.excess_lo, 1)} to ${num(100 * d.excess_hi, 1)}) is far too small to notice from the stands.`;
+  return `The leftover ${num(100 * d.excess, 1)} points (plausibly ${num(100 * d.excess_lo, 1)} to ${num(100 * d.excess_hi, 1)}) ${d.verdict === "strong" ? "is large enough to matter." : d.verdict === "some" ? "is real but small." : d.verdict === "myth" ? "is too small to matter." : "cannot be told apart from shuffled cricket with any confidence."}`;
 }
 
 function dots(body: HTMLElement, d: any): string {
   add(body,
-    step("Raw wicket rates", `<p>A wicket falls on ${pct(d.base_rate)} of balls. A <em>dot ball</em> is a delivery with no run at all. After longer runs of them, wickets come slightly
-      <em>less</em> often, not more.</p><table class="plain"><thead><tr><th>Dots just before</th><th>Balls</th><th>Wicket next ball</th></tr></thead>
+    step("Raw wicket rates", `<p>A wicket falls on ${pct(d.base_rate)} of balls. A <em>dot ball</em> is a delivery with no run at all. After the longest runs of them, before any allowance for anything else,
+      wickets come <em>${d.bins[3].raw_rate < d.bins[0].raw_rate ? "less" : "more"}</em> often than after a scoring shot.</p><table class="plain"><thead><tr><th>Dots just before</th><th>Balls</th><th>Wicket next ball</th></tr></thead>
       <tbody>${d.bins.map((b: any) => `<tr><td>${b.bin}</td><td>${commas(b.n)}</td><td>${pct(b.raw_rate)}</td></tr>`).join("")}</tbody></table>`),
     step("With other things held fixed", `<p>Dots pile up in quiet overs and against set batters, when wickets are less likely anyway. A <em>logistic regression</em> (a model for yes-or-no outcomes)
-      holds steady the over, wickets down, balls the batter has faced, bowling type, both players' records and the ground's scoring level. What is left is the <em>odds ratio</em>: 1.00× means the streak changes nothing.</p>
-      <label class="field wide">Dot balls in a row: <output></output><input type="range" min="1" max="8" value="4"></label><div class="c" aria-live="polite"></div>
-      <p class="fine">Each extra dot multiplies the odds by ${num(d.trend.or_per_dot, 3)} (${num(d.trend.lo, 3)} to ${num(d.trend.hi, 3)}). Leave out how long the batter has been in and the six-plus figure moves from
+      holds steady the over, wickets down, balls the batter has faced, bowling type, both players' records and the ground's scoring level${FMT === "test" ? ", plus how freely runs and wickets came in the rest of that innings" : ""}. What is left is the <em>odds ratio</em>: 1.00× means the streak changes nothing.</p>
+      <label class="field wide">Dot balls in a row: <output></output><input type="range" min="1" max="${d.per_streak.length}" value="${Math.ceil(d.per_streak.length / 2)}"></label><div class="c" aria-live="polite"></div>
+      <p class="fine">Each extra dot multiplies the odds by ${num(d.trend.or_per_dot, 3)} (${num(d.trend.lo, 3)} to ${num(d.trend.hi, 3)}). Leave out how long the batter has been in and the ${d.top} figure moves from
       ${num(d.bins[3].or, 2)}× to ${num(d.or_6plus_without_batter_control, 2)}×.</p>`));
   const input = $<HTMLInputElement>(body, "input[type=range]"), c = $(body, ".c"), o = $(body, "output");
   const draw = () => {
     const s = d.per_streak[Number(input.value) - 1];
-    o.textContent = Number(input.value) === 8 ? "8 or more" : input.value;
+    o.textContent = Number(input.value) === d.per_streak.length ? `${input.value} or more` : input.value;
     c.innerHTML = intervals([{ label: `${commas(s.n)} balls`, est: s.or, lo: s.lo, hi: s.hi }], { min: 0.5, max: 2, zero: 1, fmt: (x) => `${x.toFixed(2)}×`, axis: "odds of a wicket, against no dots" });
   };
   input.addEventListener("input", draw);
   draw();
-  return `It could be nothing, or it could raise the odds by up to about ${pct(d.bins[3].hi - 1, 0)} after six or more.`;
+  const t = d.bins[3], long = d.top.replace("+", "");
+  return t.lo > 1 ? `Wickets are likelier after ${long} or more dots, by ${pct(t.or - 1, 0)} in odds (${pct(t.lo - 1, 0)} to ${pct(t.hi - 1, 0)}).`
+    : t.hi < 1 ? `Wickets are less likely after ${long} or more dots.`
+    : `It could be nothing, or it could raise the odds by up to about ${pct(t.hi - 1, 0)} after ${long} or more.`;
 }
 
 function death(body: HTMLElement, d: any): string {
   add(body,
-    step("Expected cost per ball", `<p>Overs 16–20 are the <em>death overs</em>. An economy of nine is poor at one ground in one season and excellent at another. So I predict what each
+    step("Expected cost per ball", `<p>Overs ${FMT === "odi" ? "41–50" : "16–20"} are the <em>death overs</em>. The same economy can be poor at one ground in one season and excellent at another. So I predict what each
       death-over ball should cost from the ground, season, over, innings and wickets down, and score bowlers on the difference. The league's death economy is ${num(d.league_econ, 2)}.</p>`),
     step("Bowlers against expectation", `<p>Runs per over against expected. Negative is good. ${d.tests} bowlers with ${d.min_balls}+ death balls were checked, and the decision column allows for that.
       The figure in brackets is shrunk toward average.</p>
@@ -222,10 +241,10 @@ function death(body: HTMLElement, d: any): string {
 }
 
 function chase(body: HTMLElement, d: any): string {
-  const labels = ["on top", "0–2 behind", "2–4 behind", "4+ behind"];
+  const labels: string[] = IPL || FMT === "t20i" ? ["on top", "0–2 behind", "2–4 behind", "4+ behind"] : d.gap_bands;
   const outliers = d.batters.filter((b: any) => b.verdict === "some" || b.verdict === "strong");
   add(body,
-    step("Pressure, measured", `<p>For every ball in a chase I take the <em>required run rate</em> (what you need per over) minus the <em>current run rate</em> (what you have managed), read at the start of the over. Zero or less means the chase is on track.
+    step("Pressure, measured", `<p>For every ball in a chase I take the <em>required run rate</em> (what you need per over) minus the <em>current run rate</em> (what you have managed), read at the start of the over. ${FMT === "odi" ? "In one-day cricket I divide one by the other instead, start after ten overs and stop once fewer than 15 runs are needed. A ratio of 1 or less means the chase is on track." : "Zero or less means the chase is on track."}
       Then each batter's scoring when behind is set against their scoring when on top, and that swing is compared with everyone else's in the same kind of spot.</p>`),
     step("Pick a batter", `<div class="pick"></div><div class="c" aria-live="polite"></div><p class="fine">The shaded area is a 95% range. Few balls, wide area. These are raw, unadjusted strike rates: a jump far behind the rate is partly just the death overs.</p>`),
     step("The outliers", `<p>After allowing for ${d.tests} batters being checked, these differ.</p><table class="plain"><tbody>${outliers.map((b: any) =>
@@ -238,12 +257,14 @@ function chase(body: HTMLElement, d: any): string {
     c.innerHTML = lines(labels, [
       { name: "Everyone", cls: "a", y: lg.map((x) => x[0]) },
       { name: b.name, cls: "b", y: me.map((x, i) => (b.bands[i][0] >= 10 ? x[0] : null)), lo: me.map((x) => x[1]), hi: me.map((x) => Math.min(x[2], 300)) },
-    ], "strike rate by how far behind the chase is") + `<p>${tag(b.verdict)} Balls in each group: ${b.bands.map((x: number[]) => x[0]).join(", ")}.</p>`;
+    ], "strike rate by how far behind the chase is") + `<p>${b.y > 0 && (b.verdict === "some" || b.verdict === "strong") ? "Clearly speeds up more than most, the opposite of freezing." : tag(b.verdict)} Balls in each group: ${b.bands.map((x: number[]) => x[0]).join(", ")}.</p>`;
   };
   const start = batters.find((b: any) => b.name === "MS Dhoni") ?? batters[0];
   $(body, ".pick").append(picker("Batter", batters as any[], start, show));
   show(start);
-  return `Some chasers do respond differently, but in these data the ones who stand out respond by scoring faster.`;
+  return !outliers.length ? `No batter responds to a slipping chase clearly differently from the rest.`
+    : outliers.every((b: any) => b.y > 0) ? `Some chasers do respond differently, but in these data the ones who stand out respond by scoring faster.`
+    : `A few batters respond differently from the rest; the table says which way.`;
 }
 
 function impact(body: HTMLElement, d: any): string {
@@ -288,18 +309,18 @@ function toss(body: HTMLElement, d: any): string {
     step("Ground by ground", `<p>Chase wins above or below expected, for grounds with ${d.min_matches}+ matches.</p>
       <label class="field">Matches counted<select class="mode"><option value="all">all of them</option><option value="forced">only where the chasing side lost the toss</option></select></label>
       <div class="c" aria-live="polite"></div>
-      <p class="fine">Why the second view? Captains choose to chase where they think chasing works, and home sides know their ground. A side that lost the toss did not choose, though the other captain did.</p>`),
+      <p class="fine">Why the second view? Captains choose to chase where they think chasing works, and home sides know their ground.${IPL ? "" : " Home advantage and the gap in strength between the two sides are not separated out here."} A side that lost the toss did not choose, though the other captain did.</p>`),
     step("Correcting for several grounds", `<p>Check ${d.tests} grounds and one or two will look odd by luck. A <em>Benjamini–Hochberg correction</em> raises the bar to match how many looks you took. Grounds that clear it: ${d.passed_bh}.</p>`));
   const c = $(body, ".c");
   const draw = (mode: string) => {
     const forced = mode === "forced";
     const rows = d.venues.filter((v: any) => !forced || v.forced_excess !== null).map((v: any) => {
-      return { label: `${GROUND[v.venue] ?? v.venue} (${forced ? v.forced_n : v.matches})`, est: forced ? v.forced_excess : v.excess, lo: forced ? v.forced_lo : v.lo, hi: forced ? v.forced_hi : v.hi };
+      return { label: `${GROUND[v.venue] ?? v.venue.replace(/( International)?( Cricket)? (Stadium|Ground)$/, "")} (${forced ? v.forced_n : v.matches})`, est: forced ? v.forced_excess : v.excess, lo: forced ? v.forced_lo : v.lo, hi: forced ? v.forced_hi : v.hi };
     });
     c.innerHTML = intervals(rows, { min: -0.3, max: 0.3, zero: 0, fmt: (x) => `${signed(100 * x, 0)} pts`, axis: "vs expected, corrected range" });
   };
   const mode = $<HTMLSelectElement>(body, ".mode");
   mode.addEventListener("change", () => draw(mode.value));
   draw("all");
-  return `Some grounds lean one way, but not by more than luck could manage across this many matches.`;
+  return d.passed_bh ? `${d.passed_bh} of ${d.tests} grounds lean one way by more than luck would explain.` : `Some grounds lean one way, but not by more than luck could manage across this many matches.`;
 }

@@ -16,7 +16,7 @@ pytestmark = pytest.mark.skipif(not RAW.exists(), reason="run pipeline/download.
 
 @pytest.fixture(scope="module")
 def balls():
-    return pd.read_parquet(ROOT / "data" / "balls.parquet")
+    return pd.read_parquet(ROOT / "data" / "ipl" / "balls.parquet")
 
 
 @pytest.fixture(scope="module")
@@ -127,7 +127,7 @@ def test_player_spot_checks(balls):
     if not f.exists():
         pytest.skip("spot_check.json not recorded")
     spot = json.loads(f.read_text())
-    players = pd.read_parquet(ROOT / "data" / "players.parquet")["name"]
+    players = pd.read_parquet(ROOT / "data" / "ipl" / "players.parquet")["name"]
     asof = balls[balls.date <= "2026-05-31"]
     for s in (s for s in spot["players"] if s["verified"]):
         pid = players[players == s["cricsheet_name"]].index[0]
