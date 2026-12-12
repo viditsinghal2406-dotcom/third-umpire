@@ -63,7 +63,7 @@ export async function h2h(meta: Meta): Promise<HTMLElement> {
       const p = meta.players.find((x) => x.id === id);
       if (!p?.bat) { out.innerHTML = `<p class="empty">Not enough balls from ${esc(name)} to compare bowling types.</p>`; return; }
       const f = await load<PlayerFile>(`batters/${id}.json`);
-      out.innerHTML = `<p class="empty">${esc(name)} has not been out ${h1.min_d} times in ${h1.min_balls}+ balls, so I don't compare types. Balls faced: ${commas(sum(f.r, 5).balls)}.</p>`;
+      out.innerHTML = `<p class="empty">${esc(name)} ${h1.min_expected ? "does not have a long enough record" : `has not been out ${h1.min_d} times in ${h1.min_balls}+ balls`}, so I don't compare types. Balls faced: ${commas(sum(f.r, 5).balls)}.</p>`;
       return;
     }
     const rows = Object.entries<any>(rec.styles);

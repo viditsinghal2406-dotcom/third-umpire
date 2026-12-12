@@ -79,7 +79,7 @@ def run(b):
         rows.append({"id": bid, "name": names.get(bid, bid), "full": full.get(bid, names.get(bid, bid)), "overs": int(r.overs), "balls": int(r.legal),
                      "econ": float(r.runs / r.legal * 6), "mean": float(r["mean"]), "shrunk": float(r.shrunk),
                      "lo": float(r.lo), "hi": float(r.hi), "lo90": float(r.lo90), "hi90": float(r.hi90), "p": float(r.p),
-                     "verdict": r.verdict, "series": series[-60:]})
+                     "verdict": r.verdict, "sig": bool(r.sig), "series": series[-60:]})
     league_econ = float(d.runs_bowler.sum() / d.legal.sum() * 6)
     return {"bowlers": rows, "tests": len(g), "passed_bh": int(sig.sum()), "level": level, "tau": float(np.sqrt(tau2)),
             "league_econ": league_econ, "min_balls": MIN_BALLS, "meaningful": MEANINGFUL,

@@ -227,7 +227,7 @@ def build(b):
         for s, r in mine.items():
             row = {"balls": r["balls"], "d": r["d"], "exp": round(h1[pid]["D"] * r["exp"] / total, 2)}
             if r["v"] != "not_enough":
-                row["out"] = from_interval(r["or"], r["lo"], r["hi"], passed(r["v"]), MEAN["matchup_out"])
+                row["out"] = from_interval(r["or"], r["lo"], r["hi"], r["sig"], MEAN["matchup_out"])
             if "sr" in r and r["sr_v"] != "not_enough":
                     row["sr"] = from_interval(-r["sr"], -r["sr_hi"], -r["sr_lo"], passed(r["sr_v"]), MEAN["matchup_sr"])
             styles[s] = row
@@ -260,7 +260,7 @@ def build(b):
         death_balls = over[over >= 4].groupby("bowler_id").sum()
         for pid in bowler_ids:
             r = h5.get(pid)
-            t = None if r is None else from_interval(-r["mean"], -r["hi"], -r["lo"], passed(r["verdict"]), MEAN["death"],
+            t = None if r is None else from_interval(-r["mean"], -r["hi"], -r["lo"], r["sig"], MEAN["death"],
                                                      econ=r4(r["econ"]), overs=r["overs"])
             put(pid, "5", {"balls": int(death_balls.get(pid, 0)), "runs": t})
 

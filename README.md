@@ -28,10 +28,10 @@ The site has a format switch: IPL, T20 internationals, ODIs and Tests. Each is a
 - **Men's cricket only.**
 - **ODIs and T20 internationals** count matches between today's twelve full member nations only. Sides further apart in strength would make records hard to compare. Rain-shortened matches are left out.
 - **Tests** have no over limit, so the death-over, chasing, ground and Impact Player claims do not apply.
-- **What changes by format:** phases, what counts as a long run of dot balls (6 in T20, 10 in ODIs, 18 in Tests, each about equally rare or rarer), balls-faced bands, how far behind a chase is (a ratio in ODIs, from the eleventh over), and the smallest boundary effect worth caring about.
+- **What changes by format:** phases, what counts as a long run of dot balls (6 in T20, 10 in ODIs, 18 in Tests; each follows fewer than 1 ball in 100), balls-faced bands, how far behind a chase is (a ratio in ODIs, from the eleventh over), and the smallest boundary effect worth caring about.
 - **Outside the IPL**, bowling-type expectations also allow for Asian or other conditions and for early or late in a match, and a test needs three expected dismissals, not sixty balls.
 - **Verdicts are one-directional.** An effect the opposite way to the claim (wickets becoming less likely after dot balls in Tests, say) never counts as evidence for it.
-- **Limits:** grounds tests outside the IPL do not separate home advantage or team strength. Test dot streaks run across breaks in play, which the data does not record. Cricsheet lists matches it does not have, and early seasons are the thinnest.
+- **Limits:** grounds tests outside the IPL do not separate home advantage or team strength. Dot streaks run across breaks in play, which the data does not record, and wides are skipped rather than ending a streak. Declarations are not treated specially. A bowling style is known for at least 98.9% of deliveries in every format; the rest are left out of bowling-type comparisons. Cricsheet lists matches it does not have, and early seasons are the thinnest.
 
 ## Check a player
 

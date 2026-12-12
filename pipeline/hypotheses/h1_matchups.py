@@ -167,7 +167,7 @@ def run(b, names):
                                               "unknown_share": round(float(unknown_share.get(r.batter_id, 0)), 3),
                                               "styles": {}})
         row = {"balls": int(r.balls), "d": int(r.d), "exp": round(r.E, 2), "or": r.lor, "lo": r.lor_lo, "hi": r.lor_hi,
-               "lo90": r.lor_lo90, "hi90": r.lor_hi90, "shrunk": r.lor_shrunk, "p": r.pval, "v": r.verdict}
+               "lo90": r.lor_lo90, "hi90": r.lor_hi90, "shrunk": r.lor_shrunk, "p": r.pval, "v": r.verdict, "sig": bool(r.sig)}
         if (r.batter_id, r.style_group) in sc.index:
             s = sc.loc[(r.batter_id, r.style_group)]
             row.update({"sr": s.y, "sr_lo": s.lo, "sr_hi": s.hi, "sr_lo90": s.lo90, "sr_hi90": s.hi90, "sr_shrunk": s.shrunk, "sr_v": s.verdict})

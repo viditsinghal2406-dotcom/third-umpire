@@ -91,7 +91,7 @@ export async function playerPage(meta: Meta, id: string | undefined, claimArg: s
 
   const read = (n: number): Reading | null => {
     if (!meta.cases.includes(n))
-      return n === 7 ? null : { v: "not_enough", why: `This claim does not apply in ${LABEL}.`, measures: [], na: `Not in ${LABEL}` };
+      return { v: "not_enough", why: `This claim does not apply in ${LABEL}.`, measures: [], na: `Not in ${LABEL}` };
     if (n === 1) return matchup(name, who["1"], d.min, style);
     if (n === 2) return nineties(name, who["2"], d.min);
     if (n === 3) return boundary(name, who["3"], d.min);
