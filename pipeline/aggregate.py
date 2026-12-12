@@ -87,7 +87,9 @@ def main():
 
     styles = pd.read_csv(C.DATA / "styles.csv", dtype={"balls": int})
     known = styles[styles["style"] != "unknown"]
+    share = fb.runs_batter.clip(upper=6).value_counts(normalize=True)
     meta = {
+        "run_dist": [[int(k), round(float(v), 5)] for k, v in share.sort_index().items()],
         "dims": {"phase": C.PHASES, "style": group_levels, "hand": HANDS, "wickets": C.WICKET_BANDS,
                  "context": C.CONTEXTS, "seasons": C.SEASON_BANDS, "venues": venues},
         "players": sorted(players.values(), key=lambda p: -(p.get("bat", 0) + p.get("bowl", 0))),
