@@ -10,20 +10,23 @@ const state = { role: "bat", id: "", phase: -1, style: -1, wkt: -1, ctx: -1, fro
 
 interface Metric { name: string; help: string; est: number; lo: number; hi: number; base: number; fmt: (x: number) => string }
 
-function metrics(p: Totals, b: Totals, bat: boolean): Metric[] {
+function metrics(p: Totals, b: Totals, bat: boolean, deff: number[]): Metric[] {
+  // stretch each side of a range to allow for balls coming in innings-sized bunches
+  const widen = (m: Metric, d: number): Metric => ({ ...m, lo: Math.max(0, m.est - (m.est - m.lo) * Math.sqrt(d)), hi: m.est + (m.hi - m.est) * Math.sqrt(d) });
   const perBall = meanInterval(p.balls, p.runs, p.runs2);
   const k = bat ? 100 : 6;
   const share = (name: string, help: string, x: number, bx: number, scale = 1, fmt = (v: number) => pct(v)): Metric => {
     const [lo, hi] = wilson(x, p.balls);
     return { name, help, est: (x / p.balls) * scale, lo: lo * scale, hi: hi * scale, base: (bx / b.balls) * scale, fmt };
   };
-  return [
+  const raw: Metric[] = [
     { name: bat ? "Strike rate" : "Economy", help: bat ? "Runs per 100 balls faced." : "Runs conceded per six legal balls (byes and leg-byes not counted).",
       est: perBall[0] * k, lo: perBall[1] * k, hi: perBall[2] * k, base: (b.runs / b.balls) * k, fmt: (v) => num(v, bat ? 0 : 2) },
     share(bat ? "Dismissals per 100 balls" : "Wickets per 100 balls", "Only wickets the bowler gets credit for, so no run-outs.", p.outs, b.outs, 100, (v) => num(v, 1)),
     share("Boundary balls", bat ? "Share of balls hit for four or six." : "Share of balls hit for four or six.", p.bnd, b.bnd),
     share("Dot balls", bat ? "Share of balls with nothing off the bat." : "Share of legal balls with no run at all.", p.dots, b.dots),
   ];
+  return raw.map((m, i) => widen(m, deff[i]));
 }
 
 function call(m: Metric, balls: number): Label {
@@ -35,9 +38,9 @@ function call(m: Metric, balls: number): Label {
 export async function explorer(meta: Meta): Promise<HTMLElement> {
   const league = await load<League>("league.json");
   const root = el(`<div><h1>Player by situation</h1>
-    <p class="lede">Pick someone, then narrow the situation. I compare them with everyone else in exactly the
-    same spot. The line with the whiskers is the range the true figure plausibly sits in (a 95% interval:
-    wide means few balls). The red tick is the rest of the league.</p>
+    <p class="lede">Pick someone, then narrow the situation. I compare them with everyone else in the slice you
+    picked. The line with the whiskers is the range the true figure plausibly sits in (a 95% interval:
+    wide means few balls, and it is stretched a little because balls arrive in innings-sized bunches). The red tick is the rest of the league.</p>
     <form class="controls" onsubmit="return false"></form><div class="out" aria-live="polite"></div>
     <p class="fine">The more slices you try, the more likely one looks dramatic by luck. These checks look at one
     slice at a time and do not correct for how many you have clicked. <a href="#/fooled">Why that matters.</a></p></div>`);
@@ -81,7 +84,7 @@ export async function explorer(meta: Meta): Promise<HTMLElement> {
     const rest = minus(all, p);
     const name = meta.players.find((x) => x.id === id)!.name;
     if (!p.balls || !rest.balls) { out.innerHTML = `<p class="empty">${esc(name)} has no balls in that situation. Loosen a filter.</p>`; return; }
-    const ms = metrics(p, rest, bat);
+    const ms = metrics(p, rest, bat, meta.deff[bat ? "bat" : "bowl"]);
     const head = call(ms[0], p.balls);
     const m = ms[0];
     const direction = m.est > m.base ? (bat ? "quicker" : "more expensive") : (bat ? "slower" : "cheaper");

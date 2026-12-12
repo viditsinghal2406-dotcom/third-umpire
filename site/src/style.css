@@ -28,7 +28,7 @@ footer { max-width: 780px; margin: 0 auto; padding: 1rem; border-top: 1px solid 
 .book { width: 100%; border-collapse: collapse; margin: 1.5rem 0 2.5rem; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
 .book th, .plain th { font: 600 .9rem var(--display); text-transform: uppercase; letter-spacing: .06em; text-align: left; border-bottom: 1px solid var(--ink); padding: .4rem .5rem; }
 .book td { border-bottom: 1px solid var(--rule); padding: .7rem .5rem; vertical-align: top; }
-.book .no { font-family: var(--mono); border-right: 2px solid var(--margin); width: 2.6rem; }
+.book .no { font-family: var(--display); font-weight: 700; width: 2.6rem; }
 .book a { font-size: 1.2rem; display: block; }
 .book .note { display: block; font-size: .95rem; color: var(--pencil); }
 .book td:last-child { width: 11rem; }
@@ -82,7 +82,7 @@ figcaption { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .9rem; }
 .legend .k-alt::before { background: transparent; border: 2px solid var(--ink); }
 .legend .k-mark::before { width: 3px; border-radius: 0; background: var(--margin); }
 .legend .k-line::before { width: 1.2rem; height: 2px; border-radius: 0; vertical-align: middle; }
-.fileno { font: 400 .9rem var(--mono); color: var(--out); margin: 0; }
+.fileno { font: 600 1rem var(--display); color: var(--pencil); margin: 0; }
 .step { border-top: 1px solid var(--ink); padding: 1.5rem 0; }
 .step.waiting { opacity: 0; transform: translateY(14px); transition: opacity .45s, transform .45s; }
 .step.waiting.in { opacity: 1; transform: none; }
@@ -95,6 +95,7 @@ figcaption { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .9rem; }
 .screen path { fill: none; stroke: #5d7880; stroke-width: 2; }
 .screen .track { stroke: #f2c14e; stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .screen .ball { fill: #e2574a; opacity: 0; }
+.screen .ruling { fill: #9fb6bd; font: 11px var(--mono); text-anchor: middle; }
 .screen .claim { margin: .4rem 0; font-style: italic; }
 .screen .call { font: 700 clamp(1.7rem, 7vw, 2.6rem) var(--display); text-transform: uppercase; letter-spacing: .08em; margin: .2rem 0 0; opacity: 0; color: #cfd8dc; }
 .screen .call.strong { color: #ff7a6b; }
@@ -109,7 +110,7 @@ figcaption { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .9rem; }
   .book thead { display: none; }
   .book tr { display: grid; grid-template-columns: 2.4rem 1fr; border-bottom: 1px solid var(--ink); }
   .book td { border: 0; }
-  .book .no { border-right: 2px solid var(--margin); grid-row: span 2; }
+  .book .no { grid-row: span 2; }
   .book td:last-child { width: auto; padding-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {

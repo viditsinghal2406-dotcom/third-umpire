@@ -17,14 +17,24 @@ export function el(html: string): HTMLElement {
 
 export const tag = (v: Label, words: Record<Label, string> = LABEL_TEXT) => `<span class="tag ${v}">${words[v]}</span>`;
 
+/** Ball tracking follows the decision: hitting, clipping the bails, going over, or lost. */
+const TRACK: Record<Label, { path: string; end: [number, number]; ruling: string }> = {
+  strong: { path: "M14 30 Q 110 6 176 78 Q 240 46 290 58", end: [290, 58], ruling: "hitting" },
+  some: { path: "M14 30 Q 110 6 176 78 Q 230 30 287 41", end: [287, 41], ruling: "umpire's call" },
+  cant_tell: { path: "M14 30 Q 110 6 176 78 Q 230 30 287 41", end: [287, 41], ruling: "umpire's call" },
+  myth: { path: "M14 30 Q 110 6 176 78 Q 232 4 306 20", end: [306, 20], ruling: "missing" },
+  not_enough: { path: "M14 30 Q 70 14 112 46", end: [112, 46], ruling: "no tracking" },
+};
+
 /** The review screen: waits until scrolled into view, draws the ball's path, then shows the call. */
 export function decision(v: Label, claim: string, why: string): HTMLElement {
   const node = el(`<section class="review" aria-label="Verdict">
     <div class="screen">
       <svg viewBox="0 0 320 90" aria-hidden="true">
         <path class="pitch" d="M10 80 H310"/><path class="stumps" d="M286 80 V42 M293 80 V42 M300 80 V42"/>
-        <path class="track" pathLength="1" d="M14 30 Q 110 6 176 78 Q 230 44 284 54"/>
-        <circle class="ball" cx="284" cy="54" r="5"/>
+        <path class="track" pathLength="1" d="${TRACK[v].path}"/>
+        <circle class="ball" cx="${TRACK[v].end[0]}" cy="${TRACK[v].end[1]}" r="5"/>
+        <text class="ruling" x="160" y="14">${TRACK[v].ruling}</text>
       </svg>
       <p class="claim">${claim}</p>
       <p class="call ${v}">${LABEL_TEXT[v]}</p>
@@ -98,7 +108,7 @@ export function lines(xs: (string | number)[], series: Series[], label: string):
   const every = Math.ceil(xs.length / (W < 640 ? 4 : 8));
   return `<figure class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
     <text class="tick" x="2" y="${y(max) + 4}">${max.toFixed(0)}</text><text class="tick" x="2" y="${y(min) + 4}">${min.toFixed(0)}</text>
-    ${paths}${xs.map((v, i) => i % every ? "" : `<text class="tick" x="${x(i)}" y="${H - 22}" text-anchor="middle">${v}</text>`).join("")}
+    ${paths}${xs.map((v, i) => i % every ? "" : `<text class="tick" x="${x(i)}" y="${H - 22}" text-anchor="${i === 0 ? "start" : i === xs.length - 1 ? "end" : "middle"}">${v}</text>`).join("")}
     <text class="tick" x="${W / 2}" y="${H - 4}" text-anchor="middle">${esc(label)}</text></svg>
     <figcaption>${series.map((s) => `<span class="key ${s.cls}">${esc(s.name)}</span>`).join(" ")}</figcaption></figure>`;
 }

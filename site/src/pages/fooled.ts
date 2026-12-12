@@ -11,7 +11,7 @@ export async function fooled(meta: Meta & { run_dist?: number[][] }): Promise<HT
       <label class="field wide">Balls each: <output></output><input type="range" min="10" max="600" step="10" value="30" class="balls"></label>
       <button type="button" class="again1">Bat again</button><div class="c1" aria-live="polite"></div></section>
     <section class="step"><h2>Multiple comparisons</h2>
-      <p>Take the ${h8.venues.length} grounds in case 8, keep their real match counts, and replace every result with a coin weighted to ${pct(h8.league_chase_rate)}. No ground is special. A <em>p-value</em> says how often pure luck would look at least this odd. Below 0.05 is the usual "that's interesting" line.</p>
+      <p>Take the ${h8.venues.length} grounds in case 8, keep their real match counts, and replace every result with a coin weighted to ${pct(h8.league_chase_rate)}. No ground is special. A <em>p-value</em> says how often pure luck would look at least this odd. Below 0.05 is the usual "that's interesting" line. I start you on a replay where luck fooled it.</p>
       <button type="button" class="again2">Replay every ground's history</button><div class="c2" aria-live="polite"></div></section>
     <section class="step"><h2>Selection effects</h2>
       <p>${h2.reached["90"]} innings reached ninety. Ask how often those innings got out in the seventies and the answer is never. They could not have, or they would not be on your list.</p>
@@ -48,7 +48,7 @@ export async function fooled(meta: Meta & { run_dist?: number[][] }): Promise<HT
   draw1();
 
   let s2 = 11;
-  const draw2 = () => {
+  const draw2 = (): boolean => {
     const r = mulberry32(s2++), p0 = h8.league_chase_rate;
     const res: { venue: string; matches: number; wins: number; p: number }[] = h8.venues.map((v: any) => {
       let wins = 0;
@@ -61,9 +61,10 @@ export async function fooled(meta: Meta & { run_dist?: number[][] }): Promise<HT
     root.querySelector(".c2")!.innerHTML = `<p class="fine">The four oddest this time:</p><table class="plain"><tbody>${[...res].sort((a, b) => a.p - b.p).slice(0, 4).map((x) =>
       `<tr><td>${esc(x.venue)}</td><td>${x.wins} of ${x.matches} chases won</td><td>p = ${num(x.p, 3)}</td></tr>`).join("")}</tbody></table>
       <p>Pure luck, this time: <b>${raw}</b> ${raw === 1 ? "ground looks" : "grounds look"} special at p below 0.05. After correcting for ${res.length} looks: <b>${survivors}</b>. Press it a few times.</p>`;
+    return raw > 0 && survivors === 0;
   };
-  root.querySelector(".again2")!.addEventListener("click", draw2);
-  draw2();
+  root.querySelector(".again2")!.addEventListener("click", () => draw2());
+  for (let tries = 0; tries < 200 && !draw2(); tries++);
 
   const sel = root.querySelector<HTMLSelectElement>(".sel")!;
   const draw3 = () => {

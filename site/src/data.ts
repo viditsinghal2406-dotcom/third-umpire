@@ -16,6 +16,7 @@ export interface Player { id: string; name: string; bat?: number; bowl?: number 
 export interface Meta {
   dims: { phase: string[]; style: string[]; hand: string[]; wickets: string[]; context: string[]; seasons: string[]; venues: string[] };
   players: Player[];
+  deff: { bat: number[]; bowl: number[] };
   coverage: { bowlers: number; bowlers_known: number; balls_share_known: number };
   matches: number; balls: number; last_date: string; min_balls: number;
 }
